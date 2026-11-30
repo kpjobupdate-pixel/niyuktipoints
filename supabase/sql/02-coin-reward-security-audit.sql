@@ -28,7 +28,9 @@ WHERE n.nspname = 'public' AND c.relname = 'profiles'
   AND NOT t.tgisinternal
 ORDER BY t.tgname;
 
--- 4) All public functions that mention profiles/coins/streak/admin; inspect carefully
+-- 4) Public non-aggregate functions that mention profiles/coins/streak/admin.
+-- pg_get_functiondef() errors on aggregate functions (for example array_agg),
+-- so explicitly exclude aggregates before inspecting function bodies.
 SELECT p.proname AS function_name,
        pg_get_function_identity_arguments(p.oid) AS arguments,
        p.prosecdef AS security_definer,
@@ -37,6 +39,7 @@ SELECT p.proname AS function_name,
 FROM pg_proc p
 JOIN pg_namespace n ON n.oid = p.pronamespace
 WHERE n.nspname = 'public'
+  AND p.prokind <> 'a'
   AND (pg_get_functiondef(p.oid) ILIKE '%profiles%'
        OR pg_get_functiondef(p.oid) ILIKE '%coins%'
        OR pg_get_functiondef(p.oid) ILIKE '%streak%')
