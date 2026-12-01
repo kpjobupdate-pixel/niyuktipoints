@@ -28,23 +28,22 @@ WHERE n.nspname = 'public' AND c.relname = 'profiles'
   AND NOT t.tgisinternal
 ORDER BY t.tgname;
 
--- 4) Inspect only ordinary public functions (never call pg_get_functiondef on aggregates).
--- CASE is deliberate: it prevents aggregate definitions such as array_agg from being passed
--- to pg_get_functiondef, regardless of planner predicate reordering.
+-- 4) List public routines by name/signature only.
+-- Intentionally do NOT call pg_get_functiondef() across pg_proc here:
+-- PostgreSQL aggregate routines (e.g. array_agg) caused the earlier error.
+-- Function bodies are inspected separately only for selected ordinary routines.
 SELECT p.proname AS function_name,
        pg_get_function_identity_arguments(p.oid) AS arguments,
        p.prosecdef AS security_definer,
        p.proconfig AS function_settings,
-       CASE WHEN p.prokind <> 'a' THEN pg_get_functiondef(p.oid) ELSE NULL END AS definition
+       p.prokind AS routine_kind
 FROM pg_proc p
 JOIN pg_namespace n ON n.oid = p.pronamespace
 WHERE n.nspname = 'public'
-  AND p.prokind <> 'a'
-  AND (
-       CASE WHEN p.prokind <> 'a' THEN pg_get_functiondef(p.oid) ELSE NULL END ILIKE '%profiles%'
-       OR CASE WHEN p.prokind <> 'a' THEN pg_get_functiondef(p.oid) ELSE NULL END ILIKE '%coins%'
-       OR CASE WHEN p.prokind <> 'a' THEN pg_get_functiondef(p.oid) ELSE NULL END ILIKE '%streak%'
-  )
+  AND (p.proname ILIKE '%profile%'
+       OR p.proname ILIKE '%coin%'
+       OR p.proname ILIKE '%streak%'
+       OR p.proname ILIKE '%reward%')
 ORDER BY p.proname;
 
 -- 5) Table-level client grants on profiles (SELECT/INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER)
