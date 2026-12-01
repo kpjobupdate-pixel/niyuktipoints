@@ -28,21 +28,23 @@ WHERE n.nspname = 'public' AND c.relname = 'profiles'
   AND NOT t.tgisinternal
 ORDER BY t.tgname;
 
--- 4) Public non-aggregate functions that mention profiles/coins/streak/admin.
--- pg_get_functiondef() errors on aggregate functions (for example array_agg),
--- so explicitly exclude aggregates before inspecting function bodies.
+-- 4) Inspect only ordinary public functions (never call pg_get_functiondef on aggregates).
+-- CASE is deliberate: it prevents aggregate definitions such as array_agg from being passed
+-- to pg_get_functiondef, regardless of planner predicate reordering.
 SELECT p.proname AS function_name,
        pg_get_function_identity_arguments(p.oid) AS arguments,
        p.prosecdef AS security_definer,
        p.proconfig AS function_settings,
-       pg_get_functiondef(p.oid) AS definition
+       CASE WHEN p.prokind <> 'a' THEN pg_get_functiondef(p.oid) ELSE NULL END AS definition
 FROM pg_proc p
 JOIN pg_namespace n ON n.oid = p.pronamespace
 WHERE n.nspname = 'public'
   AND p.prokind <> 'a'
-  AND (pg_get_functiondef(p.oid) ILIKE '%profiles%'
-       OR pg_get_functiondef(p.oid) ILIKE '%coins%'
-       OR pg_get_functiondef(p.oid) ILIKE '%streak%')
+  AND (
+       CASE WHEN p.prokind <> 'a' THEN pg_get_functiondef(p.oid) ELSE NULL END ILIKE '%profiles%'
+       OR CASE WHEN p.prokind <> 'a' THEN pg_get_functiondef(p.oid) ELSE NULL END ILIKE '%coins%'
+       OR CASE WHEN p.prokind <> 'a' THEN pg_get_functiondef(p.oid) ELSE NULL END ILIKE '%streak%'
+  )
 ORDER BY p.proname;
 
 -- 5) Table-level client grants on profiles (SELECT/INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER)
