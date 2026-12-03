@@ -60,3 +60,29 @@ WHERE table_schema = 'public' AND table_name = 'profiles'
   AND column_name IN ('coins','streak','last_login_date','study_seconds','is_admin')
   AND grantee IN ('anon','authenticated','PUBLIC')
 ORDER BY grantee, column_name, privilege_type;
+
+-- 7) Full RLS expressions for profiles (run separately if the Results grid truncates text)
+SELECT policyname, cmd, roles, permissive, qual AS using_expression,
+       with_check AS check_expression
+FROM pg_policies
+WHERE schemaname = 'public' AND tablename = 'profiles'
+ORDER BY cmd, policyname;
+
+-- 8) Exact definitions for the known profile protection and policy helper functions.
+-- Names are explicitly allow-listed to avoid aggregate routines such as array_agg.
+SELECT p.proname AS function_name,
+       pg_get_function_identity_arguments(p.oid) AS arguments,
+       p.prosecdef AS security_definer,
+       p.proconfig AS function_settings,
+       pg_get_functiondef(p.oid) AS definition
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'public'
+  AND p.prokind = 'f'
+  AND p.proname IN (
+    'protect_sensitive_profile_fields',
+    'protect_profile_fields',
+    'is_admin_user',
+    'is_not_banned'
+  )
+ORDER BY p.proname, pg_get_function_identity_arguments(p.oid);
