@@ -1670,7 +1670,6 @@
 
       // Fallback upsert if trigger hasn't finished yet
       if (!data && !error) {
-        const isAdm = user.email && user.email.toLowerCase().trim() === ADMIN_EMAIL;
         const fallbackName = user.user_metadata?.full_name || user.email.split('@')[0];
         const { data: inserted } = await sb.from('profiles').upsert({
           id: user.id,
