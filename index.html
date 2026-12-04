@@ -1680,7 +1680,8 @@
           streak: 1,
           last_login_date: new Date().toISOString().split('T')[0],
           study_seconds: 0,
-          is_admin: isAdm
+          // Admin status is never assigned by a browser-side profile insert.
+          // The database's trusted admin check is based on the authenticated account.
         }).select('*').maybeSingle();
         data = inserted;
       }
