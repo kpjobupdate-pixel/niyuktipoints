@@ -31,7 +31,7 @@ BEGIN
     -- Initial balances and counters are server-controlled.
     NEW.coins := 50;
     NEW.streak := 1;
-    NEW.last_login_date := pg_catalog.current_date;
+    NEW.last_login_date := CURRENT_DATE;
     NEW.study_seconds := 0;
 
     -- Use the email claim from the verified auth token, not browser input.
