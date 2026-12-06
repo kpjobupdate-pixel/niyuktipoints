@@ -1692,20 +1692,14 @@
           return;
         }
 
-        // Daily Login Streak Calculation
-        const todayStr = new Date().toISOString().split('T')[0];
-        if (data.last_login_date !== todayStr) {
-          const lastDate = data.last_login_date ? new Date(data.last_login_date) : new Date();
-          const diffDays = Math.round((new Date(todayStr) - lastDate) / 86400000);
-          const nextStreak = diffDays === 1 ? (Number(data.streak || 1) + 1) : 1;
-          const bonusCoins = Math.min(portalRules.max_coins, Number(data.coins || 50) + 5);
-          await sb.from('profiles').update({
-            last_login_date: todayStr,
-            streak: nextStreak,
-            coins: bonusCoins
-          }).eq('id', user.id);
-          data.streak = nextStreak;
-          data.coins = bonusCoins;
+        // Daily login streak and reward are calculated and saved only by the server (claim_daily_login RPC).
+        const { data: loginResult, error: loginError } = await sb.rpc('claim_daily_login');
+        if (loginError) {
+          notify('Daily login reward could not be updated. Please refresh and try again.');
+        } else if (loginResult) {
+          data.streak = loginResult.streak;
+          data.coins = loginResult.coins;
+          data.last_login_date = new Date().toISOString().split('T')[0];
         }
 
         activeProfile = data;
@@ -1896,6 +1890,7 @@
     let activeTestObj = null;
     let activeQIndex = 0;
     let activeTestScore = 0;
+    let activeTestAnswers = [];
     let selectedOptionIndex = null;
     let cbtCountdownInterval = null;
     let cbtRemainingSeconds = 0;
@@ -1935,6 +1930,7 @@
       activeTestObj = found;
       activeQIndex = 0;
       activeTestScore = 0;
+      activeTestAnswers = [];
       cbtRemainingSeconds = Number(found.duration_mins || 15) * 60;
 
       document.getElementById('cbt-runner-title').textContent = found.title;
@@ -1973,10 +1969,8 @@
 
     function advanceCbtQuestion() {
       if (selectedOptionIndex === null) return notify('Please select an answer option.');
-      const currentQ = activeTestObj.questions[activeQIndex];
-      if (Number(selectedOptionIndex) === Number(currentQ.ans)) {
-        activeTestScore++;
-      }
+      // Answers are only recorded here; the server grades them (submit_cbt_attempt RPC).
+      activeTestAnswers[activeQIndex] = Number(selectedOptionIndex);
       activeQIndex++;
       if (activeQIndex < activeTestObj.questions.length) {
         renderActiveMockQuestion();
@@ -1986,26 +1980,27 @@
     }
 
     async function finishDatabaseMockTest() {
+      if (!activeTestObj) return;
       if (cbtCountdownInterval) clearInterval(cbtCountdownInterval);
       document.getElementById('cbt-runner-box').style.display = 'none';
-      const total = activeTestObj ? activeTestObj.questions.length : 1;
-      notify(`CBT Completed! Score: ${activeTestScore} / ${total}`);
 
-      if (activeUser && activeProfile && sb) {
-        const reward = Number(portalRules.cbt_reward_coins || 15);
-        const nextCoins = Math.min(Number(portalRules.max_coins || 500), Number(activeProfile.coins || 50) + reward);
-        await sb.from('profiles').update({ coins: nextCoins }).eq('id', activeUser.id);
-        await sb.from('submissions').insert([{
-          user_id: activeUser.id,
-          user_email: activeUser.email,
-          submission_type: 'cbt_result',
-          title: activeTestObj.title,
-          notes: `Score: ${activeTestScore}/${total}`,
-          status: 'completed'
-        }]);
-        await syncUserProfile(activeUser);
-      }
+      const test = activeTestObj;
       activeTestObj = null;
+      const total = test.questions.length;
+      // Unanswered questions (for example, when time runs out) are sent as null.
+      const answers = Array.from({ length: total }, (_, i) => (Number.isInteger(activeTestAnswers[i]) ? activeTestAnswers[i] : null));
+
+      if (!activeUser || !sb) return notify('Sign in to save your CBT result.');
+
+      const { data: result, error } = await sb.rpc('submit_cbt_attempt', { p_test_id: test.id, p_answers: answers });
+      if (error) return notify('CBT result could not be saved: ' + error.message);
+
+      activeTestScore = result.score;
+      const rewardNote = result.coins_awarded > 0
+        ? ` (+${result.coins_awarded} coins)`
+        : ' (coin reward already claimed for this test)';
+      notify(`CBT Completed! Score: ${result.score} / ${result.total}${rewardNote}`);
+      await syncUserProfile(activeUser);
     }
 
     function terminateCbtSession() {
@@ -2316,7 +2311,14 @@
       if (!title || !Number.isFinite(duration_mins) || duration_mins < 1 || !questions.length || questions.some(q => q.q.length < 3 || q.opts.length !== 4 || q.opts.some(opt => !opt))) {
         return notify('Complete the title, duration, and all question/option fields before publishing.');
       }
-      const { error } = await sb.from('mock_tests').insert([{ title, branch, duration_mins, max_marks: portalRules.max_number, questions }]);
+      // The RPC stores correct answers in the protected answer-key table, not in the public test rows.
+      const { error } = await sb.rpc('admin_create_mock_test', {
+        p_title: title,
+        p_branch: branch,
+        p_duration_mins: duration_mins,
+        p_max_marks: Number(portalRules.max_number) || 100,
+        p_questions: questions
+      });
       if (error) notify('Error: ' + error.message);
       else {
         e.target.reset();
@@ -2394,17 +2396,16 @@
       `).join('');
     }
 
-    async function adminApproveSubmission(subId, targetUserId) {
-      if (!isUserAdmin()) return;
-      await sb.from('submissions').update({ status: 'approved' }).eq('id', subId);
-      if (targetUserId) {
-        const { data: uProf } = await sb.from('profiles').select('coins').eq('id', targetUserId).maybeSingle();
-        if (uProf) {
-          const nextCoins = Math.min(portalRules.max_coins, Number(uProf.coins || 50) + Number(portalRules.submission_reward_coins || 25));
-          await sb.from('profiles').update({ coins: nextCoins }).eq('id', targetUserId);
-        }
+    async function adminApproveSubmission(subId) {
+      if (!isUserAdmin() || !sb) return;
+      // Status change and coin credit happen in one database transaction (admin_approve_submission RPC).
+      const { data: approval, error } = await sb.rpc('admin_approve_submission', { p_submission_id: subId });
+      if (error) return notify('Approval failed: ' + error.message);
+      if (approval && approval.reason === 'already_approved') {
+        notify('This submission was already approved. No extra coins were added.');
+      } else {
+        notify('Submission approved' + (approval && approval.awarded ? ' and reward coins credited!' : '.'));
       }
-      notify('Submission approved & reward coins credited!');
       loadAdminSubmissions();
     }
 
