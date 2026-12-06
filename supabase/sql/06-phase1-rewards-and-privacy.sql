@@ -428,3 +428,12 @@ CREATE POLICY "Admins can update all profiles"
   FOR UPDATE
   TO public
   USING (public.is_admin_user());
+
+-- ---------------------------------------------------------------------------
+-- 11. Profiles privacy
+-- Removes "Public read profiles" (USING true), which let anyone, including
+-- logged-out visitors, read every profile row (email, coins, is_admin).
+-- The frontend only reads the signed-in user's own profile, and admins keep
+-- access through is_admin_user().
+-- ---------------------------------------------------------------------------
+DROP POLICY IF EXISTS "Public read profiles" ON public.profiles;
