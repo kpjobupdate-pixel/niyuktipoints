@@ -1808,7 +1808,7 @@
       renderToppersSection();
 
       // 6. Doubts & Live Chat
-      const { data: doubts } = await sb.from('doubts').select('*').order('created_at', { ascending: false }).limit(60);
+      const { data: doubts } = await sb.from('doubts').select('*').order('created_at', { ascending: false }).limit(200);
       dbDoubts = doubts || [];
       renderCommunityFeeds();
 
@@ -2041,7 +2041,7 @@
       }
       realtimeChannel = sb.channel('public-community-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'doubts' }, async () => {
-          const { data } = await sb.from('doubts').select('*').order('created_at', { ascending: false }).limit(60);
+          const { data } = await sb.from('doubts').select('*').order('created_at', { ascending: false }).limit(200);
           dbDoubts = data || [];
           renderCommunityFeeds();
         })
@@ -2063,7 +2063,30 @@
         doubtsBox.innerHTML = `<div class="empty-state">No academic doubts posted yet.</div>`;
         return;
       }
-      doubtsBox.innerHTML = doubtItems.map(d => `
+      doubtsBox.innerHTML = doubtItems.map(d => {
+        const answers = dbDoubts.filter(a => a.entry_type === 'answer' && a.reply_to_id === d.id);
+        const isOwner = Boolean(activeUser) && d.user_id === activeUser.id;
+        const answerList = answers.map(a => {
+          const isMine = Boolean(activeUser) && a.user_id === activeUser.id;
+          const canMark = (isOwner || adminMode) && !isMine && !a.is_verified_solution;
+          return `
+            <div style="border-left:3px solid ${a.is_verified_solution ? 'var(--accent-amber)' : 'var(--border-strong)'}; padding:6px 10px; margin-top:8px;">
+              <p style="font-size:0.88rem;">${esc(a.answer || '')}</p>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+                <span style="font-size:0.75rem; color:var(--text-muted);">${a.is_verified_solution ? 'Verified solution • ' : ''}Answered by ${esc(a.user_name || 'Student')}</span>
+                <span style="display:flex; gap:6px;">
+                  ${canMark ? `<button type="button" class="btn btn-outline btn-sm" onclick="markDoubtSolution('${esc(a.id)}')">Mark as solution</button>` : ''}
+                  ${adminMode ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteRow('doubts', '${esc(a.id)}')">Delete</button>` : ''}
+                </span>
+              </div>
+            </div>`;
+        }).join('');
+        const answerForm = activeUser ? `
+          <form onsubmit="handlePostDoubtAnswer(event, '${esc(d.id)}')" autocomplete="off" style="margin-top:10px; display:flex; gap:8px;">
+            <input type="text" class="input" required maxlength="500" placeholder="Write an answer..." style="flex:1;" />
+            <button type="submit" class="btn btn-outline btn-sm">Answer</button>
+          </form>` : '';
+        return `
         <div class="panel" style="padding:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <span class="eyebrow-tag" style="margin:0;">${esc(d.subject || 'Academic Doubt')}</span>
@@ -2071,8 +2094,49 @@
           </div>
           <p style="font-size:0.9rem; font-weight:600;">Q: ${esc(d.question || d.content || '')}</p>
           <span style="font-size:0.75rem; color:var(--text-muted);">Posted by ${esc(d.user_name || 'Student')}</span>
-        </div>
-      `).join('');
+          ${answerList}
+          ${answerForm}
+        </div>`;
+      }).join('');
+    }
+
+    async function refreshDoubtsFeed() {
+      if (!sb) return;
+      const { data } = await sb.from('doubts').select('*').order('created_at', { ascending: false }).limit(200);
+      dbDoubts = data || [];
+      renderCommunityFeeds();
+    }
+
+    async function handlePostDoubtAnswer(e, questionId) {
+      e.preventDefault();
+      if (!activeUser) return notify('Please Sign in with Google to answer.');
+      const input = e.target.querySelector('input[type="text"]');
+      const text = input.value.trim();
+      if (text.length < 2) return notify('Please write an answer.');
+
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      const sender = (activeProfile && activeProfile.full_name) || activeUser.email.split('@')[0];
+      const { error } = await sb.from('doubts').insert([{
+        user_id: activeUser.id,
+        user_name: sender,
+        entry_type: 'answer',
+        reply_to_id: questionId,
+        answer: text
+      }]);
+      btn.disabled = false;
+      if (error) return notify('Error: ' + error.message);
+      e.target.reset();
+      notify('Answer posted!');
+      await refreshDoubtsFeed();
+    }
+
+    async function markDoubtSolution(answerId) {
+      if (!activeUser || !sb) return notify('Please Sign in to mark a solution.');
+      const { data, error } = await sb.rpc('mark_doubt_solution', { p_answer_id: answerId });
+      if (error) return notify('Could not mark solution: ' + error.message);
+      notify(data && data.awarded ? 'Marked as solution. Reward coins credited to the answer author.' : 'Marked as solution.');
+      await refreshDoubtsFeed();
     }
 
     async function handlePostAcademicDoubt(e) {
