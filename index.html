@@ -1412,6 +1412,7 @@
     let lastInteractionTime = Date.now();
     let lastTickTimestamp = Date.now();
     let unsyncedStudySeconds = 0;
+    let studySyncInFlight = false;
     let lastWriteCooldown = 0;
 
     // Department Cover Photography Mapping
@@ -1549,11 +1550,24 @@
         updateTelemetryDisplay();
         renderSecretAchievementMount();
 
-        if (unsyncedStudySeconds >= 60 && sb) {
-          unsyncedStudySeconds = 0;
-          await sb.from('profiles')
-            .update({ study_seconds: activeProfile.study_seconds })
-            .eq('id', activeUser.id);
+        if (unsyncedStudySeconds >= 60 && sb && !studySyncInFlight) {
+          studySyncInFlight = true;
+          const pendingSeconds = unsyncedStudySeconds;
+          try {
+            const { data: studyResult, error: studyError } = await sb.rpc('record_study_time', { p_seconds: pendingSeconds });
+            if (studyError) {
+              // Keep the seconds queued; the server caps credit by wall-clock time, so a retry is safe.
+              console.warn('Study time sync failed', studyError);
+            } else {
+              unsyncedStudySeconds = Math.max(0, unsyncedStudySeconds - pendingSeconds);
+              if (studyResult && studyResult.study_seconds !== undefined) {
+                activeProfile.study_seconds = Number(studyResult.study_seconds || 0) + unsyncedStudySeconds;
+                updateTelemetryDisplay();
+              }
+            }
+          } finally {
+            studySyncInFlight = false;
+          }
         }
       }
     }, 1000);

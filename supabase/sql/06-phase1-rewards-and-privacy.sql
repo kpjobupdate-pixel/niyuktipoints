@@ -437,3 +437,119 @@ CREATE POLICY "Admins can update all profiles"
 -- access through is_admin_user().
 -- ---------------------------------------------------------------------------
 DROP POLICY IF EXISTS "Public read profiles" ON public.profiles;
+
+-- ---------------------------------------------------------------------------
+-- 12. Study time is recorded on the server
+-- The browser only reports seconds. record_study_time credits at most the
+-- wall-clock time since the last sync (+5 s slack) and at most 120 s per call.
+-- Direct client writes to study_seconds and study_synced_at are reset by the
+-- triggers. Admin edits are unaffected (is_admin_user() bypass).
+-- ---------------------------------------------------------------------------
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS study_synced_at timestamptz;
+
+CREATE OR REPLACE FUNCTION public.protect_sensitive_profile_fields()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NOT public.is_admin_user() THEN
+    NEW.is_admin := OLD.is_admin;
+    NEW.banned_until := OLD.banned_until;
+    NEW.ban_reason := OLD.ban_reason;
+
+    IF COALESCE(pg_catalog.current_setting('app.reward_write', true), '') IS DISTINCT FROM 'on' THEN
+      NEW.coins := OLD.coins;
+      NEW.streak := OLD.streak;
+      NEW.last_login_date := OLD.last_login_date;
+      NEW.study_synced_at := OLD.study_synced_at;
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.protect_profile_fields()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  IF NOT public.is_admin_user() THEN
+    NEW.is_admin := OLD.is_admin;
+    NEW.email := OLD.email;
+    NEW.badges := OLD.badges;
+    NEW.pending_achievement := OLD.pending_achievement;
+    NEW.banned_until := OLD.banned_until;
+    NEW.ban_reason := OLD.ban_reason;
+
+    IF COALESCE(pg_catalog.current_setting('app.reward_write', true), '') IS DISTINCT FROM 'on' THEN
+      IF NEW.coins > OLD.coins + 25 THEN
+        NEW.coins := OLD.coins;
+      END IF;
+      -- Study time changes only through record_study_time (reward_write = 'on').
+      NEW.study_seconds := OLD.study_seconds;
+    END IF;
+
+    IF NEW.study_seconds > OLD.study_seconds + 120 THEN
+      NEW.study_seconds := OLD.study_seconds + 60;
+    END IF;
+
+    IF NEW.study_seconds < OLD.study_seconds THEN
+      NEW.study_seconds := OLD.study_seconds;
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.record_study_time(p_seconds integer)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_now timestamptz := pg_catalog.now();
+  v_last timestamptz;
+  v_total bigint;
+  v_elapsed integer;
+  v_credit integer;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'Sign in required' USING ERRCODE = '42501';
+  END IF;
+  IF p_seconds IS NULL OR p_seconds < 0 THEN
+    RAISE EXCEPTION 'Invalid study time';
+  END IF;
+
+  SELECT p.study_synced_at INTO v_last
+  FROM public.profiles p
+  WHERE p.id = v_uid
+  FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Profile not found';
+  END IF;
+
+  -- First sync gets one full chunk; later syncs credit only the wall-clock time since the last one (+5 s slack).
+  v_elapsed := CASE WHEN v_last IS NULL THEN 120
+                    ELSE FLOOR(EXTRACT(EPOCH FROM (v_now - v_last)))::integer END;
+  v_credit := GREATEST(0, LEAST(p_seconds, v_elapsed + 5, 120));
+
+  PERFORM set_config('app.reward_write', 'on', true);
+  UPDATE public.profiles
+  SET study_seconds = COALESCE(study_seconds, 0) + v_credit,
+      study_synced_at = v_now
+  WHERE id = v_uid
+  RETURNING study_seconds INTO v_total;
+  PERFORM set_config('app.reward_write', 'off', true);
+
+  RETURN jsonb_build_object('study_seconds', v_total, 'credited', v_credit);
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.record_study_time(integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.record_study_time(integer) TO authenticated;
