@@ -691,7 +691,7 @@
         </button>
         <button type="button" class="nav-tab" data-view="community" onclick="switchWorkspace('community')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span>Live Chat & Q&A</span>
+          <span>Doubts & Q&A</span>
         </button>
         <button type="button" class="nav-tab" data-view="hub" onclick="switchWorkspace('hub')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -1369,19 +1369,50 @@
       <article class="panel legal-article" style="max-width:860px; margin:0 auto;">
         <button type="button" class="btn btn-outline btn-sm" onclick="switchWorkspace('overview')" style="margin-bottom:16px;">← Return to Overview</button>
         <h1>Privacy Policy</h1>
-        <p><strong>Effective Date:</strong> November 17, 2026</p>
-        <p>NiyuktiPoints ("we", "our", or "the Platform") is committed to protecting the privacy and academic data of Polytechnic Diploma students and Junior Engineer aspirants.</p>
-        <h2>1. Authentication & Information Collected</h2>
+        <p><strong>Effective Date:</strong> December 7, 2026</p>
+        <p>NiyuktiPoints ("we", "our", or "the Platform") helps Polytechnic Diploma students and Junior Engineer aspirants study. This policy explains what we collect, why we collect it, and what you can do about it.</p>
+
+        <h2>1. Sign-in</h2>
+        <p>You sign in with your Google account. We receive your verified email address and display name from Google. We never see or store your Google password.</p>
+
+        <h2>2. What we store</h2>
         <ul>
-          <li><strong>Google OAuth 2.0 Exclusively:</strong> We authenticate users solely via Google Sign-In. We receive your verified email address and public display name to initialize your student profile. We never collect or store passwords.</li>
-          <li><strong>Study Telemetry & Academic Activity:</strong> When signed in, active study duration, CBT test attempts, submitted notes, and community questions are stored in our Supabase PostgreSQL database.</li>
+          <li><strong>Profile:</strong> your email, display name, and the branch, semester and college you choose to add.</li>
+          <li><strong>Rewards:</strong> your coin balance, daily login streak, and the records of coins you earn.</li>
+          <li><strong>Study activity:</strong> total study time (sent to our server in short batches), mock test attempts with your score, and the coins each attempt earned.</li>
+          <li><strong>Contributions:</strong> study material links and notes you submit, badge claims, doubts and answers you post, and reviews you write.</li>
+          <li><strong>Notifications:</strong> in-app alerts, for example when someone answers your doubt or your answer is marked as the solution.</li>
+          <li><strong>Administrator records:</strong> when an administrator changes coins, admin status, bans, study time, a submission's status or site content, we log who made the change, what changed, and when. Only administrators can read this log.</li>
         </ul>
-        <h2>2. Database Security & Row Level Security (RLS)</h2>
-        <p>All 9 database tables are protected by PostgreSQL Row Level Security (RLS) and server-side anti-tamper triggers. No secret service keys are exposed on the frontend.</p>
-        <h2>3. Essential Cookies & Local Storage</h2>
-        <p>We use browser local storage strictly to maintain your authentication session, theme preference, and cookie consent state. We do not sell user data to third parties.</p>
-        <h2>4. Contact & Data Deletion</h2>
-        <p>For data inquiries or account deletion requests, contact the Chief Administrator at <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>.</p>
+
+        <h2>3. What other students can see</h2>
+        <p>Your display name, branch, coin balance and study hours appear on the leaderboard. Doubts and answers you post are public and show your name. Your email address is never shown to other students. Hall of Fame entries are added by the administrator.</p>
+
+        <h2>4. How we use your data</h2>
+        <p>We use your data to run the platform: crediting rewards, showing your results and notifications, and preventing spam and abuse through rate limits and account suspensions. We do not sell your data and we do not show advertising.</p>
+
+        <h2>5. Security</h2>
+        <p>Your data is stored in a Supabase (PostgreSQL) database. Row Level Security means each student can read only their own private records, such as attempts and notifications. Server-side rules stop students from changing their own coins, admin status or study time directly. Administrator access is checked on the server, not only in the browser.</p>
+
+        <h2>6. Browser storage and cookies</h2>
+        <p>We use browser storage only for essentials: your sign-in session, your theme choice, your cookie choice, and an offline copy of the app's pages and icons so the app can open without a network connection. We do not use advertising or tracking cookies.</p>
+
+        <h2>7. Third-party services</h2>
+        <ul>
+          <li><strong>Google:</strong> sign-in and web fonts.</li>
+          <li><strong>Supabase:</strong> database and authentication.</li>
+          <li><strong>Vercel:</strong> hosting, and Web Analytics, which records anonymous page views.</li>
+          <li><strong>jsDelivr:</strong> delivers the Supabase JavaScript library.</li>
+        </ul>
+
+        <h2>8. How long we keep data, and deleting it</h2>
+        <p>We keep your data while your account exists. To delete your account, email <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a> from the address you signed in with. We delete your profile and your private records (attempts, notifications and submissions) within 30 days. If an older form stored a phone number, it is deleted with those records. Public doubts and answers stay so other students' discussions remain intact, but your name is removed from them. Administrator log entries are kept for accountability.</p>
+
+        <h2>9. Changes</h2>
+        <p>If we change this policy, we update the effective date above.</p>
+
+        <h2>10. Contact</h2>
+        <p>For data questions or deletion requests, contact the Chief Administrator at <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>.</p>
       </article>
     </div>
   </section>
@@ -1391,17 +1422,39 @@
       <article class="panel legal-article" style="max-width:860px; margin:0 auto;">
         <button type="button" class="btn btn-outline btn-sm" onclick="switchWorkspace('overview')" style="margin-bottom:16px;">← Return to Overview</button>
         <h1>Terms and Conditions</h1>
-        <p><strong>Last Updated:</strong> November 17, 2026</p>
-        <p>By accessing NiyuktiPoints, you agree to abide by these academic and platform terms.</p>
-        <h2>1. Educational Purpose & Official Verification</h2>
-        <p>Study notes, previous year papers, and recruitment alerts are provided to assist BTEUP and JE exam preparation. Candidates must always verify final dates and notices on official government portals.</p>
-        <h2>2. Anti-Spam & Community Conduct</h2>
+        <p><strong>Last Updated:</strong> December 7, 2026</p>
+        <p>By using NiyuktiPoints you agree to these terms.</p>
+
+        <h2>1. Your account</h2>
+        <p>Sign in only with your own Google account. Do not share your account or let others use it. You are responsible for activity on your account.</p>
+
+        <h2>2. Educational purpose and official verification</h2>
+        <p>Study notes, previous year papers, mock tests and recruitment alerts are provided to help with BTEUP and JE exam preparation. They are not official exam content. Always verify final dates and notices on official government portals.</p>
+
+        <h2>3. Community conduct</h2>
         <ul>
-          <li>Posting abusive language, promotional spam, or malicious links in Live Chat or Doubts will result in immediate account suspension (`banned_until`).</li>
-          <li>Attempting to manipulate study timers or coin balances via scripts is blocked by database triggers and leads to permanent disqualification.</li>
+          <li>Abusive language, promotional spam, misleading answers or malicious links in Doubts, answers or reviews may be removed.</li>
+          <li>Repeated or serious breaches can lead to suspension or permanent removal of your account.</li>
         </ul>
-        <h2>3. Copyright & Submissions</h2>
-        <p>Students submitting study material confirm that their notes are for educational sharing. Copyright takedown requests can be sent to <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>.</p>
+
+        <h2>4. Coins, tests and rewards</h2>
+        <ul>
+          <li>Coins are platform points. They have no cash value and cannot be exchanged for money.</li>
+          <li>Reward rules (daily login, one reward per mock test, answer rewards and approved submissions) may change. We may correct balances that were credited by mistake.</li>
+          <li>Using scripts or other tools to manipulate study timers, coins, test scores or rankings is not allowed. Such accounts may lose coins and be disqualified.</li>
+        </ul>
+
+        <h2>5. Submissions and copyright</h2>
+        <p>Only submit material you have the right to share for educational use. Administrators may approve, edit or remove submissions. Copyright takedown requests can be sent to <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>.</p>
+
+        <h2>6. Availability</h2>
+        <p>The service is provided as it is. We may change, pause or remove features. The offline copy of the app may not show the latest content until you are back online.</p>
+
+        <h2>7. Ending use</h2>
+        <p>You may stop using NiyuktiPoints at any time and ask us to delete your account as described in the Privacy Policy. We may suspend or remove accounts that break these terms.</p>
+
+        <h2>8. Contact</h2>
+        <p>Questions about these terms: <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>.</p>
       </article>
     </div>
   </section>
@@ -1409,7 +1462,7 @@
   <!-- Cookie Consent Banner -->
   <aside class="cookie-banner" id="cookie-consent-box" role="dialog" aria-label="Cookie Consent">
     <strong style="display:block; margin-bottom:4px; font-size:0.9rem;">Cookie & Storage Notice</strong>
-    <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:12px;">We use essential storage for Google OAuth sessions, theme preferences, and verified study timer sync. See our <a href="#privacy" onclick="switchWorkspace('privacy'); return false;">Privacy Policy</a>.</p>
+    <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:12px;">We use essential storage for your Google sign-in session, theme preference, cookie choice, and an offline copy of the app. See our <a href="#privacy" onclick="switchWorkspace('privacy'); return false;">Privacy Policy</a>.</p>
     <div style="display:flex; gap:8px; justify-content:flex-end;">
       <button type="button" class="btn btn-outline btn-sm" onclick="recordCookieConsent('essential')">Essential Only</button>
       <button type="button" class="btn btn-primary btn-sm" onclick="recordCookieConsent('accepted')">Accept All</button>
