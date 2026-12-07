@@ -715,7 +715,20 @@
     .cms-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .cms-bar .btn-outline { color: #ffffff; border-color: #ffffff; background: transparent; }
     .cms-bar .btn-primary { background: #ffffff; color: var(--brand); border-color: #ffffff; }
-    body.cms-editing [data-cms] { outline: 2px dashed var(--brand); outline-offset: 3px; cursor: pointer; }
+    body.cms-editing [data-cms], body.cms-editing [data-banner-key] { outline: 2px dashed var(--brand); outline-offset: 3px; cursor: pointer; }
+    .cms-strip { border-bottom: 1px solid var(--border-subtle); background: rgba(30, 64, 175, 0.07); }
+    .cms-strip[hidden] { display: none; }
+    .cms-strip-inner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+    .cms-slides { flex: 1 1 320px; min-width: 0; }
+    .cms-slide { display: flex; gap: 12px; align-items: center; }
+    .cms-slide[hidden] { display: none; }
+    .cms-slide img { width: 88px; height: 56px; object-fit: cover; border-radius: var(--radius-sm); flex-shrink: 0; }
+    .cms-slide-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .cms-slide-text span { font-size: 0.9rem; }
+    .cms-dots { display: flex; gap: 6px; }
+    .cms-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--text-primary); background: transparent; padding: 0; cursor: pointer; }
+    .cms-dot[aria-pressed="true"] { background: var(--text-primary); }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
     .cms-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
     .footer-brand { display: flex; gap: 12px; align-items: flex-start; }
     .footer-logo { width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0; }
@@ -838,11 +851,61 @@
     <div class="container cms-bar-inner">
       <span class="cms-bar-label">Site owner</span>
       <div class="cms-bar-actions">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openBannerEditor('')">Add banner</button>
         <button type="button" class="btn btn-outline btn-sm" id="cms-edit-toggle" onclick="toggleCmsEdit()">Edit this site</button>
         <button type="button" class="btn btn-primary btn-sm" id="cms-publish-btn" onclick="publishCmsChanges()" hidden>Publish changes</button>
       </div>
     </div>
   </div>
+
+  <section id="cms-strip" class="cms-strip" aria-roledescription="carousel" aria-label="Announcements" hidden></section>
+
+  <dialog id="cms-popup" class="site-dialog" aria-labelledby="cms-popup-title">
+    <div class="site-dialog-inner">
+      <img id="cms-popup-img" alt="" hidden style="width:100%; height:auto; border-radius:var(--radius-sm);" />
+      <h3 id="cms-popup-title"></h3>
+      <p id="cms-popup-body" style="white-space:pre-wrap;"></p>
+      <div class="cms-actions">
+        <a id="cms-popup-link" class="btn btn-primary" target="_blank" rel="noopener noreferrer" hidden>Open</a>
+        <button type="button" class="btn btn-outline" onclick="closeCmsPopup()">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="cms-banner-dialog" class="site-dialog" aria-labelledby="cms-banner-title">
+    <form id="cms-banner-form" class="site-dialog-inner" onsubmit="event.preventDefault()">
+      <h3 id="cms-banner-title">Add banner</h3>
+      <input type="hidden" name="banner_key" value="" />
+      <input type="hidden" name="current_image" value="" />
+      <div class="field-group"><label for="cms-banner-titlein">Title</label>
+        <input id="cms-banner-titlein" name="title" class="input" maxlength="120" required /></div>
+      <div class="field-group"><label for="cms-banner-bodyin">Text (optional)</label>
+        <textarea id="cms-banner-bodyin" name="body" class="input" rows="3" maxlength="400"></textarea></div>
+      <div class="field-group"><label for="cms-banner-imagein">Image (JPG, PNG or WebP, 2 MB max, optional)</label>
+        <input id="cms-banner-imagein" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
+        <p id="cms-banner-current" class="form-status-hint"></p></div>
+      <div class="field-group"><label for="cms-banner-linkin">Link (optional, https only)</label>
+        <input id="cms-banner-linkin" name="link" type="url" class="input" maxlength="300" placeholder="https://" /></div>
+      <div class="field-group"><label for="cms-banner-placein">Where it shows</label>
+        <select id="cms-banner-placein" name="placement" class="input">
+          <option value="strip">Strip under the header</option>
+          <option value="popup">Popup (once per visit)</option>
+        </select></div>
+      <div class="field-group"><label for="cms-banner-startin">Show from (optional)</label>
+        <input id="cms-banner-startin" name="starts_at" type="datetime-local" class="input" /></div>
+      <div class="field-group"><label for="cms-banner-endin">Show until (optional)</label>
+        <input id="cms-banner-endin" name="ends_at" type="datetime-local" class="input" /></div>
+      <div class="field-group"><label for="cms-banner-orderin">Order (0 shows first)</label>
+        <input id="cms-banner-orderin" name="sort_order" type="number" class="input" min="0" max="999" value="0" /></div>
+      <label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" name="active" checked /> Active</label>
+      <div class="cms-actions">
+        <button type="button" class="btn btn-danger" id="cms-banner-delete" onclick="deleteBanner()" hidden>Delete</button>
+        <button type="button" class="btn btn-outline" onclick="closeBannerEditor()">Cancel</button>
+        <button type="button" class="btn btn-outline" onclick="saveBanner(false)">Save draft</button>
+        <button type="button" class="btn btn-primary" onclick="saveBanner(true)">Save and publish</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="cms-dialog" class="site-dialog" aria-labelledby="cms-dialog-title">
     <form method="dialog" class="site-dialog-inner" onsubmit="event.preventDefault()">
@@ -1549,6 +1612,13 @@
             <div id="contact-admin-list"></div>
           </div>
         </details>
+        <details class="panel admin-section" ontoggle="if (this.open) loadBannerAdmin()">
+          <summary><h3>12. Banners and offers (`site_items`, kind banner)</h3></summary>
+          <div class="admin-tools">
+            <p>Banners show under the header (strip) or as a popup once per visit. Add or edit them on the student page with Add banner, or from this list.</p>
+            <div id="banner-admin-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </details>
       </details>
 
     </div>
@@ -1939,6 +2009,8 @@
       siteContent = {};
       (data || []).forEach((row) => { siteContent[row.key] = row; });
       applySiteContent();
+      renderBannerStrip();
+      maybePopupBanners();
     }
 
     async function refreshSiteOwner() {
@@ -2052,9 +2124,214 @@
       renderCmsControls();
     }
 
-    // In edit mode a click on an editable block opens its editor instead of its normal action.
+    // ---- Banners: scheduled strip (carousel) under the header and a popup shown once per session ----
+    const BANNER_MAX_BYTES = 2 * 1024 * 1024;
+    const BANNER_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    let bannerSlide = 0;
+    let bannerTimer = null;
+    let popupQueue = [];
+
+    function bannerIsLive(value, now = Date.now()) {
+      if (!value || value.active !== true) return false;
+      if (value.starts_at && Date.parse(value.starts_at) > now) return false;
+      if (value.ends_at && Date.parse(value.ends_at) <= now) return false;
+      return true;
+    }
+
+    function liveBanners(placement) {
+      return Object.values(siteContent)
+        .filter((row) => row.kind === 'banner' && row.value && row.value.placement === placement && bannerIsLive(row.value))
+        .sort((a, b) => (a.sort_order - b.sort_order) || a.key.localeCompare(b.key));
+    }
+
+    function renderBannerStrip() {
+      const strip = document.getElementById('cms-strip');
+      if (!strip) return;
+      const banners = liveBanners('strip');
+      strip.hidden = banners.length === 0;
+      clearInterval(bannerTimer);
+      bannerTimer = null;
+      if (!banners.length) { strip.innerHTML = ''; return; }
+      bannerSlide = Math.min(bannerSlide, banners.length - 1);
+      const slides = banners.map((row, index) => {
+        const v = row.value;
+        const img = cleanURL(v.image_url);
+        const link = cleanURL(v.link_url);
+        const body = `${img ? `<img src="${esc(img)}" alt="${esc(v.title || '')}" loading="lazy" />` : ''}
+          <div class="cms-slide-text">
+            <strong>${esc(v.title || '')}</strong>
+            ${v.body ? `<span>${esc(v.body)}</span>` : ''}
+            ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open</a>` : ''}
+          </div>`;
+        return `<div class="cms-slide" role="group" aria-roledescription="slide" aria-label="${index + 1} of ${banners.length}" data-banner-key="${esc(row.key)}" ${index === bannerSlide ? '' : 'hidden'}>${body}</div>`;
+      }).join('');
+      const dots = banners.length > 1 ? banners.map((row, index) => `<button type="button" class="cms-dot" aria-label="Show announcement ${index + 1}" aria-pressed="${index === bannerSlide}" onclick="showBannerSlide(${index})"></button>`).join('') : '';
+      strip.innerHTML = `
+        <div class="container cms-strip-inner">
+          ${banners.length > 1 ? '<button type="button" class="btn btn-outline btn-sm cms-prev" aria-label="Previous announcement" onclick="stepBannerSlide(-1)">Previous</button>' : ''}
+          <div class="cms-slides">${slides}</div>
+          ${banners.length > 1 ? '<button type="button" class="btn btn-outline btn-sm cms-next" aria-label="Next announcement" onclick="stepBannerSlide(1)">Next</button>' : ''}
+          ${banners.length > 1 ? `<div class="cms-dots">${dots}</div>` : ''}
+        </div>`;
+      if (banners.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        bannerTimer = setInterval(() => stepBannerSlide(1), 7000);
+        strip.addEventListener('pointerenter', () => clearInterval(bannerTimer), { once: true });
+      }
+    }
+
+    function showBannerSlide(index) {
+      const slides = document.querySelectorAll('#cms-strip .cms-slide');
+      if (!slides.length) return;
+      bannerSlide = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => { slide.hidden = i !== bannerSlide; });
+      document.querySelectorAll('#cms-strip .cms-dot').forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === bannerSlide)));
+    }
+
+    function stepBannerSlide(step) {
+      showBannerSlide(bannerSlide + step);
+    }
+
+    function maybePopupBanners() {
+      popupQueue = liveBanners('popup').filter((row) => {
+        try { return !sessionStorage.getItem('np_popup_seen_' + row.key); } catch (e) { return true; }
+      });
+      showNextPopup();
+    }
+
+    function showNextPopup() {
+      const dialog = document.getElementById('cms-popup');
+      if (!dialog || dialog.open || !popupQueue.length) return;
+      const row = popupQueue.shift();
+      const v = row.value;
+      const img = cleanURL(v.image_url);
+      const link = cleanURL(v.link_url);
+      dialog.dataset.key = row.key;
+      document.getElementById('cms-popup-title').textContent = v.title || '';
+      document.getElementById('cms-popup-body').textContent = v.body || '';
+      const imgEl = document.getElementById('cms-popup-img');
+      imgEl.hidden = !img;
+      if (img) { imgEl.src = img; imgEl.alt = v.title || ''; }
+      const linkEl = document.getElementById('cms-popup-link');
+      linkEl.hidden = !link;
+      if (link) linkEl.href = link;
+      dialog.showModal();
+    }
+
+    function closeCmsPopup() {
+      const dialog = document.getElementById('cms-popup');
+      if (!dialog) return;
+      try { sessionStorage.setItem('np_popup_seen_' + dialog.dataset.key, '1'); } catch (e) { /* storage blocked: shows again, which is harmless */ }
+      dialog.close();
+      setTimeout(showNextPopup, 300);
+    }
+
+    function openBannerEditor(key) {
+      if (!siteOwnerFlag) return notify('Owner sign-in is required.');
+      const form = document.getElementById('cms-banner-form');
+      form.reset();
+      const row = key ? (siteDrafts[key] || null) : null;
+      const value = row && row.draft ? row.draft : (key && siteContent[key] ? siteContent[key].value : {});
+      form.elements.banner_key.value = key || '';
+      form.elements.title.value = value.title || '';
+      form.elements.body.value = value.body || '';
+      form.elements.link.value = value.link_url || '';
+      form.elements.placement.value = value.placement || 'strip';
+      form.elements.starts_at.value = value.starts_at ? toLocalInput(value.starts_at) : '';
+      form.elements.ends_at.value = value.ends_at ? toLocalInput(value.ends_at) : '';
+      form.elements.sort_order.value = Number.isFinite(Number(value.sort_order ?? (key && siteContent[key] ? siteContent[key].sort_order : 0))) ? (value.sort_order ?? (key && siteContent[key] ? siteContent[key].sort_order : 0)) : 0;
+      form.elements.active.checked = key ? value.active === true : true;
+      form.elements.current_image.value = value.image_url || '';
+      document.getElementById('cms-banner-title').textContent = key ? 'Edit banner' : 'Add banner';
+      document.getElementById('cms-banner-current').textContent = value.image_url ? 'Current image is kept unless you choose a new file.' : 'No image yet.';
+      document.getElementById('cms-banner-delete').hidden = !key;
+      document.getElementById('cms-banner-dialog').showModal();
+      form.elements.title.focus();
+    }
+
+    function toLocalInput(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function closeBannerEditor() {
+      const dialog = document.getElementById('cms-banner-dialog');
+      if (dialog.open) dialog.close();
+    }
+
+    async function saveBanner(publish) {
+      if (!siteOwnerFlag || !sb) return;
+      const form = document.getElementById('cms-banner-form');
+      const title = form.elements.title.value.trim();
+      const body = form.elements.body.value.trim();
+      if (!title) return notify('Enter a title for the banner.');
+      if (title.length > 120 || body.length > 400) return notify('Title is up to 120 characters and text is up to 400.');
+      const rawLink = form.elements.link.value.trim();
+      const link = rawLink ? cleanURL(rawLink) : null;
+      if (rawLink && !link) return notify('Enter a valid https link.');
+      const starts = form.elements.starts_at.value ? new Date(form.elements.starts_at.value) : null;
+      const ends = form.elements.ends_at.value ? new Date(form.elements.ends_at.value) : null;
+      if ((starts && Number.isNaN(starts.getTime())) || (ends && Number.isNaN(ends.getTime()))) return notify('Enter valid start and end dates.');
+      if (starts && ends && ends <= starts) return notify('The end date must be after the start date.');
+      const order = Number(form.elements.sort_order.value || 0);
+      if (!Number.isFinite(order) || order < 0 || order > 999) return notify('Order must be between 0 and 999.');
+
+      let imageUrl = form.elements.current_image.value || null;
+      const file = form.elements.image.files[0];
+      const key = form.elements.banner_key.value || ('banner.' + Date.now() + '-' + Math.random().toString(36).slice(2, 8));
+      if (file) {
+        if (!BANNER_TYPES[file.type]) return notify('Choose a JPG, PNG or WebP image.');
+        if (file.size > BANNER_MAX_BYTES) return notify('Image must be 2 MB or smaller.');
+        const path = 'banners/' + key.replace(/[^a-z0-9.-]/gi, '_') + '-' + Date.now() + '.' + BANNER_TYPES[file.type];
+        const { error: uploadError } = await sb.storage.from('site-media').upload(path, file, { contentType: file.type, upsert: false });
+        if (uploadError) return notify('Image upload failed: ' + uploadError.message);
+        imageUrl = sb.storage.from('site-media').getPublicUrl(path).data.publicUrl;
+      }
+
+      const draft = {
+        title, body, image_url: imageUrl, link_url: link,
+        placement: form.elements.placement.value === 'popup' ? 'popup' : 'strip',
+        starts_at: starts ? starts.toISOString() : null,
+        ends_at: ends ? ends.toISOString() : null,
+        sort_order: order,
+        active: form.elements.active.checked
+      };
+      const { error } = await sb.rpc('site_save_draft', { p_key: key, p_kind: 'banner', p_sort: order, p_draft: draft });
+      if (error) return notify('Save failed: ' + error.message);
+      if (publish) {
+        const { error: publishError } = await sb.rpc('site_publish_item', { p_key: key });
+        if (publishError) return notify('Publish failed: ' + publishError.message);
+      }
+      closeBannerEditor();
+      notify(publish ? 'Banner published.' : 'Banner draft saved. It is not live until you publish.');
+      await refreshSiteOwner();
+      await loadSiteContent();
+    }
+
+    async function deleteBanner() {
+      if (!siteOwnerFlag || !sb) return;
+      const key = document.getElementById('cms-banner-form').elements.banner_key.value;
+      if (!key) return;
+      if (!(await askConfirm('Delete this banner? This cannot be undone.', 'Delete'))) return;
+      const { error } = await sb.rpc('site_delete_item', { p_key: key });
+      if (error) return notify('Delete failed: ' + error.message);
+      closeBannerEditor();
+      notify('Banner deleted.');
+      await refreshSiteOwner();
+      await loadSiteContent();
+    }
+
+    // In edit mode a click on an editable block or banner opens its editor instead of its normal action.
     document.addEventListener('click', (event) => {
       if (!cmsEditing || !siteOwnerFlag) return;
+      const banner = event.target.closest('[data-banner-key]');
+      if (banner) {
+        event.preventDefault();
+        event.stopPropagation();
+        openBannerEditor(banner.dataset.bannerKey);
+        return;
+      }
       const el = event.target.closest('[data-cms]');
       if (!el) return;
       event.preventDefault();
@@ -3494,6 +3771,25 @@
         notify('Topper added to Hall of Fame!');
         fetchAllDatabaseTables();
       }
+    }
+
+    async function loadBannerAdmin() {
+      const box = document.getElementById('banner-admin-list');
+      if (!box || !sb || !siteOwnerFlag) return;
+      box.innerHTML = '<p class="empty-state">Loading banners...</p>';
+      const { data, error } = await sb.from('site_items').select('key, draft, published, sort_order').eq('kind', 'banner').order('sort_order', { ascending: true });
+      if (error) { box.innerHTML = '<p class="empty-state">Could not load banners. ' + esc(error.message) + '</p>'; return; }
+      if (!data || !data.length) { box.innerHTML = '<p class="empty-state">No banners yet. Use Add banner on the student page.</p>'; return; }
+      box.innerHTML = data.map((row) => {
+        const d = row.draft || {};
+        const p = row.published;
+        let status;
+        if (!p) status = 'Draft, not published';
+        else if (JSON.stringify(p) !== JSON.stringify(d)) status = 'Unpublished changes';
+        else if (bannerIsLive(p)) status = 'Live now';
+        else status = 'Scheduled or ended';
+        return `<div class="campaign-row"><div><strong>${esc(d.title || 'Untitled')}</strong> <span class="mono">${esc(d.placement || 'strip')}</span> <span>${esc(status)}</span></div><div><button type="button" class="btn btn-outline btn-sm" onclick="openBannerEditor('${esc(row.key)}')">Edit</button></div></div>`;
+      }).join('');
     }
 
     async function loadContactMessages() {

@@ -313,7 +313,7 @@ const check = (name, ok, detail) => {
   const opens = (admin.match(/<details\b[^>]*class="[^"]*admin-section[^"]*"[^>]*>/g) || []).length;
   const closes = (admin.match(/<\/details>/g) || []).length;
   const withSummary = (admin.match(/<details\b[^>]*class="[^"]*admin-section[^"]*"[^>]*>\s*<summary>/g) || []).length;
-  check(`admin panels are collapsible (${opens} sections)`, opens === 11 && closes === opens && withSummary === opens, { opens, closes, withSummary });
+  check(`admin panels are collapsible (${opens} sections)`, opens === 12 && closes === opens && withSummary === opens, { opens, closes, withSummary });
   check('admin sections start closed', !/<details\b[^>]*\sopen(?=[\s>])/.test(admin));
   check('Open all and Close all helpers exist', html.includes('function setAdminSections(open)') && html.includes('onclick="setAdminSections(true)"') && html.includes('onclick="setAdminSections(false)"'));
 }
