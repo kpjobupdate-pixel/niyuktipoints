@@ -1,16 +1,14 @@
 -- ---------------------------------------------------------------------------
 -- 17. Client error log
 --
--- The browser sends uncaught errors through log_client_error(). Rows are kept
--- for 30 days. Only admins can read them. Clients cannot insert, update or
--- delete rows directly.
+-- The browser sends uncaught errors through log_client_error(). That call only
+-- inserts. It never deletes anything, because it can be called by anonymous
+-- visitors. Only admins can read the table.
+-- Old rows (30 days by default) are removed only by admin_prune_client_errors(),
+-- which an administrator runs by hand. Nothing runs it automatically yet.
 -- Abuse limits: text is cut to 500 characters, and the table takes at most
 -- 200 new rows per hour in total. Extra reports are dropped without an error,
 -- so a broken page cannot flood the database.
--- STATUS: NOT APPLIED to the database and NOT tested yet.
--- Open issue: the DELETE at the top of log_client_error runs on every call,
--- including anonymous calls. Pruning should move out of this function
--- (manual or scheduled) before this file is applied.
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS public.client_errors (
@@ -27,8 +25,18 @@ CREATE INDEX IF NOT EXISTS client_errors_created_idx ON public.client_errors (cr
 ALTER TABLE public.client_errors ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.client_errors FROM anon, authenticated;
 GRANT SELECT ON public.client_errors TO authenticated;
-DROP POLICY IF EXISTS client_errors_admin_read ON public.client_errors;
-CREATE POLICY client_errors_admin_read ON public.client_errors FOR SELECT TO authenticated USING (public.is_admin_user());
+
+DO $policy$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'client_errors' AND policyname = 'client_errors_admin_read'
+  ) THEN
+    CREATE POLICY client_errors_admin_read ON public.client_errors
+      FOR SELECT TO authenticated USING (public.is_admin_user());
+  END IF;
+END
+$policy$;
 
 CREATE OR REPLACE FUNCTION public.log_client_error(p_message text, p_source text DEFAULT NULL, p_page text DEFAULT NULL)
 RETURNS void
@@ -39,8 +47,6 @@ AS $function$
 DECLARE
   v_recent bigint;
 BEGIN
-  DELETE FROM public.client_errors WHERE created_at < pg_catalog.now() - interval '30 days';
-
   IF p_message IS NULL OR pg_catalog.btrim(p_message) = '' THEN
     RETURN;
   END IF;
@@ -64,3 +70,28 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.log_client_error(text, text, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.log_client_error(text, text, text) TO anon, authenticated;
+
+-- Admin-only cleanup. Removes error reports older than p_days (default 30).
+-- Non-admins get an error and nothing is deleted.
+CREATE OR REPLACE FUNCTION public.admin_prune_client_errors(p_days integer DEFAULT 30)
+RETURNS bigint
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_deleted bigint;
+BEGIN
+  IF NOT public.is_admin_user() THEN
+    RAISE EXCEPTION 'Administrator access required' USING ERRCODE = '42501';
+  END IF;
+
+  DELETE FROM public.client_errors
+  WHERE created_at < pg_catalog.now() - pg_catalog.make_interval(days => GREATEST(1, COALESCE(p_days, 30)));
+  GET DIAGNOSTICS v_deleted = ROW_COUNT;
+  RETURN v_deleted;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.admin_prune_client_errors(integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_prune_client_errors(integer) TO authenticated;

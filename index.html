@@ -1406,6 +1406,7 @@
         </ul>
 
         <h2>8. How long we keep data, and deleting it</h2>
+        <p><strong>Error reports:</strong> if the app hits an error, we record the error message, the section of the app you were in, and your user ID if you are signed in. We use these to fix bugs. Administrators clear reports older than 30 days during regular cleanup.</p>
         <p>We keep your data while your account exists. To delete your account, email <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a> from the address you signed in with. We delete your profile and your private records (attempts, notifications and submissions) within 30 days. If an older form stored a phone number, it is deleted with those records. Public doubts and answers stay so other students' discussions remain intact, but your name is removed from them. Administrator log entries are kept for accountability.</p>
 
         <h2>9. Changes</h2>
@@ -3035,6 +3036,39 @@
         navigator.serviceWorker.register('/sw.js').catch(() => {});
       });
     }
+  </script>
+  <script>
+    // Sends uncaught errors to log_client_error(). Limits: 20 reports per page load,
+    // one per distinct message. Reporting never throws, so it cannot cause new errors.
+    (() => {
+      const seen = new Set();
+      let sent = 0;
+      const report = (message, source) => {
+        try {
+          const text = String(message || '').trim().slice(0, 500);
+          if (!text || text === 'Script error.' || text.includes('ResizeObserver loop')) return;
+          if (seen.has(text) || sent >= 20) return;
+          seen.add(text);
+          sent += 1;
+          if (typeof sb === 'undefined' || !sb) return;
+          sb.rpc('log_client_error', {
+            p_message: text,
+            p_source: String(source || '').slice(0, 100),
+            p_page: (location.hash || location.pathname).slice(0, 200)
+          }).then(() => {}, () => {});
+        } catch (err) {
+          // Reporting must never break the page.
+        }
+      };
+      window.addEventListener('error', (event) => {
+        const file = event.filename ? event.filename.split('/').pop() : 'window';
+        report(event.message, file);
+      });
+      window.addEventListener('unhandledrejection', (event) => {
+        const reason = event.reason;
+        report(reason && reason.message ? reason.message : String(reason), 'promise');
+      });
+    })();
   </script>
 </body>
 </html>

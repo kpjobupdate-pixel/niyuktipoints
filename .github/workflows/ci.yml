@@ -1,0 +1,26 @@
+# Runs on every push to main and on every pull request.
+# node tests/run.js covers the static site: inline script syntax, the CSV
+# parser, the service worker routing and the manifest. It needs no secrets.
+#
+# Not run here: supabase/tests/regression-security.sql. It needs a database
+# connection, so it stays a manual check until a CI database secret exists.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run offline tests
+        run: node tests/run.js
