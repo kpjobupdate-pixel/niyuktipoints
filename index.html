@@ -922,6 +922,19 @@
           <button type="button" class="btn btn-primary" id="cbt-next-btn" onclick="advanceCbtQuestion()">Save & Next</button>
         </div>
       </div>
+
+      <!-- My mock test history and score graph (own attempts only) -->
+      <div class="panel" style="margin-top:28px;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h2 style="font-size:1.25rem;">My Mock Test History</h2>
+            <p>The graph shows your last 10 scores, oldest on the left. The full list is below.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadCbtHistory()">Refresh</button>
+        </div>
+        <div id="cbt-history-chart" style="margin-bottom:16px;"></div>
+        <div id="cbt-history-list" style="display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto;"></div>
+      </div>
     </div>
   </section>
 
@@ -1543,6 +1556,9 @@
         loadLeaderboard();
         loadNotifications();
       }
+      if (viewKey === 'cbt') {
+        loadCbtHistory();
+      }
     }
 
     function openDepartmentLibrary(branchName) {
@@ -2064,6 +2080,7 @@
         : ' (coin reward already claimed for this test)';
       notify(`CBT Completed! Score: ${result.score} / ${result.total}${rewardNote}`);
       await syncUserProfile(activeUser);
+      loadCbtHistory();
     }
 
     function terminateCbtSession() {
@@ -2607,6 +2624,64 @@
       const { error } = await sb.rpc('mark_notifications_read');
       if (error) return notify('Could not update notifications.');
       loadNotifications();
+    }
+
+    async function loadCbtHistory() {
+      if (!sb) return;
+      const list = document.getElementById('cbt-history-list');
+      const chart = document.getElementById('cbt-history-chart');
+      if (!list || !chart) return;
+      if (!activeUser) {
+        chart.innerHTML = '';
+        list.innerHTML = `<div class="empty-state">Sign in to see your mock test history.</div>`;
+        return;
+      }
+      const { data, error } = await sb.from('cbt_attempts')
+        .select('score,total,coins_awarded,created_at,mock_tests(title)')
+        .eq('user_id', activeUser.id)
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (error) {
+        chart.innerHTML = '';
+        list.innerHTML = `<div class="empty-state">Your test history could not be loaded.</div>`;
+        return;
+      }
+      if (!data || !data.length) {
+        chart.innerHTML = '';
+        list.innerHTML = `<div class="empty-state">You have not attempted any mock test yet.</div>`;
+        return;
+      }
+      const pct = a => (a.total > 0 ? Math.round((a.score / a.total) * 100) : 0);
+      const best = Math.max(...data.map(pct));
+      const avg = Math.round(data.reduce((sum, a) => sum + pct(a), 0) / data.length);
+      const recent = data.slice(0, 10).reverse();
+      chart.innerHTML = `
+        <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px; font-size:0.9rem;">
+          <span><strong>${data.length}</strong> attempts</span>
+          <span>Average <strong>${avg}%</strong></span>
+          <span>Best <strong>${best}%</strong></span>
+        </div>
+        <div role="img" aria-label="Score percentage for your last ${recent.length} mock tests" style="display:flex; align-items:flex-end; gap:8px; height:170px; border-bottom:1px solid var(--border-subtle); padding-bottom:4px;">
+          ${recent.map(a => {
+            const p = pct(a);
+            const color = p >= 60 ? 'var(--accent-green)' : (p >= 40 ? 'var(--accent-amber)' : 'var(--accent-red)');
+            return `<div title="${esc((a.mock_tests && a.mock_tests.title) || 'Mock test')}: ${p}%" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
+              <span style="font-size:0.75rem; margin-bottom:3px;">${p}%</span>
+              <div style="width:100%; max-width:42px; height:${Math.max(Math.round(p * 1.2), 3)}px; background:${color}; border-radius:6px 6px 0 0;"></div>
+            </div>`;
+          }).join('')}
+        </div>`;
+      list.innerHTML = data.map(a => `
+        <div class="notice-item">
+          <div>
+            <strong>${esc((a.mock_tests && a.mock_tests.title) || 'Mock test')}</strong>
+            <span class="notice-date">${esc(new Date(a.created_at).toLocaleString('en-IN'))}</span>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;">${Number(a.score)} / ${Number(a.total)} (${pct(a)}%)</div>
+            <div style="font-size:0.85rem;">${Number(a.coins_awarded) > 0 ? '+' + Number(a.coins_awarded) + ' coins' : 'No new coins'}</div>
+          </div>
+        </div>`).join('');
     }
 
     async function loadLeaderboard() {
