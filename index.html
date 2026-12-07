@@ -1281,6 +1281,18 @@
         <div id="admin-submissions-list" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
 
+      <!-- 8. Admin action log (read-only; RLS limits it to admins) -->
+      <div class="panel">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h3>8. Admin Action Log (`admin_audit_log`)</h3>
+            <p>Read-only record of admin changes to coins, admin status, bans, study time, submissions and content</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminAuditLog()">Refresh Log</button>
+        </div>
+        <div id="admin-audit-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
     </div>
 
       <div id="admin-edit-overlay" class="admin-edit-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="admin-edit-title" onclick="if(event.target===this) closeAdminEdit()">
@@ -1501,6 +1513,7 @@
 
       if (viewKey === 'admin' && isUserAdmin()) {
         loadAdminSubmissions();
+        loadAdminAuditLog();
       }
     }
 
@@ -2532,6 +2545,32 @@
         notify('Submission approved' + (approval && approval.awarded ? ' and reward coins credited!' : '.'));
       }
       loadAdminSubmissions();
+    }
+
+    async function loadAdminAuditLog() {
+      if (!sb || !isUserAdmin()) return;
+      const box = document.getElementById('admin-audit-list');
+      const { data, error } = await sb.from('admin_audit_log').select('*').order('created_at', { ascending: false }).limit(50);
+      if (error) {
+        box.innerHTML = `<div class="empty-state">Could not load the log: ${esc(error.message)}</div>`;
+        return;
+      }
+      if (!data || !data.length) {
+        box.innerHTML = `<div class="empty-state">No admin actions logged yet.</div>`;
+        return;
+      }
+      box.innerHTML = data.map(a => {
+        const when = new Date(a.created_at).toLocaleString('en-IN');
+        const detail = a.details ? JSON.stringify(a.details) : '';
+        return `
+        <div class="notice-item">
+          <div>
+            <span class="notice-date">${esc(when)} • ${esc(a.action)} • ${esc(a.table_name)} • BY: ${esc(a.actor_email || a.actor_id || 'unknown')}</span>
+            <strong>${esc(a.row_id || '')}</strong>
+            ${detail ? `<div style="font-size:0.85rem; word-break:break-all;">${esc(detail)}</div>` : ''}
+          </div>
+        </div>`;
+      }).join('');
     }
 
     // 10. INITIALIZE APPLICATION ON LOAD
