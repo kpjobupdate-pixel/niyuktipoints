@@ -874,7 +874,9 @@
           <option value="6th Sem">6th Semester</option>
           <option value="JE Exam">JE Exam Prep</option>
         </select>
+        <button type="button" class="btn btn-outline" onclick="resetLibraryFilters()" style="min-width:110px;">Reset</button>
       </div>
+      <p id="lib-result-count" style="font-size:0.86rem; color:var(--text-muted); margin:10px 0 14px;" aria-live="polite"></p>
 
       <div class="grid-3" id="library-resources-grid" style="margin-bottom:36px;"></div>
 
@@ -1922,6 +1924,13 @@
       }).join('');
     }
 
+    function resetLibraryFilters() {
+      document.getElementById('lib-search-input').value = '';
+      document.getElementById('lib-branch-select').value = 'ALL';
+      document.getElementById('lib-sem-select').value = 'ALL';
+      renderResourcesGrid();
+    }
+
     function renderResourcesGrid() {
       const grid = document.getElementById('library-resources-grid');
       const q = (document.getElementById('lib-search-input').value || '').toLowerCase().trim();
@@ -1929,11 +1938,17 @@
       const s = document.getElementById('lib-sem-select').value;
 
       const filtered = dbResources.filter(r => {
-        const matchQ = !q || (r.title || '').toLowerCase().includes(q) || (r.branch || '').toLowerCase().includes(q);
+        const matchQ = !q
+          || (r.title || '').toLowerCase().includes(q)
+          || (r.branch || '').toLowerCase().includes(q)
+          || (r.semester || '').toLowerCase().includes(q);
         const matchB = b === 'ALL' || r.branch === b;
         const matchS = s === 'ALL' || r.semester === s;
         return matchQ && matchB && matchS;
       });
+
+      const countEl = document.getElementById('lib-result-count');
+      if (countEl) countEl.textContent = `Showing ${filtered.length} of ${dbResources.length} materials`;
 
       if (!filtered.length) {
         grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No study materials found in the database for this filter.</div>`;
