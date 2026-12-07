@@ -930,6 +930,18 @@
        ===================================================================== -->
   <section id="view-community" class="workspace-view">
     <div class="container">
+      <!-- Notifications: answers to your doubts and answers marked as the solution -->
+      <div class="panel" style="margin-bottom:24px;">
+        <div class="section-head" style="margin-bottom:12px;">
+          <div>
+            <h2 style="font-size:1.25rem;">Your Notifications</h2>
+            <p>Alerts when someone answers your doubt, or when your answer is marked as the solution</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="markAllNotificationsRead()">Mark all read</button>
+        </div>
+        <div id="notifications-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
       <div class="grid-2" style="margin-bottom:32px;">
         
         <!-- Academic Doubts Only: general live chat removed -->
@@ -1529,6 +1541,7 @@
       }
       if (viewKey === 'community') {
         loadLeaderboard();
+        loadNotifications();
       }
     }
 
@@ -2560,6 +2573,40 @@
         notify('Submission approved' + (approval && approval.awarded ? ' and reward coins credited!' : '.'));
       }
       loadAdminSubmissions();
+    }
+
+    async function loadNotifications() {
+      if (!sb) return;
+      const box = document.getElementById('notifications-list');
+      if (!box) return;
+      if (!activeUser) {
+        box.innerHTML = `<div class="empty-state">Sign in to see your notifications.</div>`;
+        return;
+      }
+      const { data, error } = await sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(30);
+      if (error) {
+        box.innerHTML = `<div class="empty-state">Notifications could not be loaded.</div>`;
+        return;
+      }
+      if (!data || !data.length) {
+        box.innerHTML = `<div class="empty-state">No notifications yet.</div>`;
+        return;
+      }
+      box.innerHTML = data.map(n => `
+        <div class="notice-item" style="${n.read_at ? 'opacity:0.65;' : ''}">
+          <div>
+            <span class="notice-date">${esc(new Date(n.created_at).toLocaleString('en-IN'))}${n.read_at ? '' : ' • NEW'}</span>
+            <strong>${esc(n.title)}</strong>
+            ${n.body ? `<div style="font-size:0.9rem;">${esc(n.body)}</div>` : ''}
+          </div>
+        </div>`).join('');
+    }
+
+    async function markAllNotificationsRead() {
+      if (!sb || !activeUser) return;
+      const { error } = await sb.rpc('mark_notifications_read');
+      if (error) return notify('Could not update notifications.');
+      loadNotifications();
     }
 
     async function loadLeaderboard() {
