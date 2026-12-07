@@ -703,6 +703,11 @@
     .campaign-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.85rem; word-break: break-all; }
     .footer-grid { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
     .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .contact-section { padding: 28px 0 8px; }
+    .contact-card { display: grid; gap: 18px; padding: 22px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+    @media (min-width: 900px) { .contact-card { grid-template-columns: 1fr 1.4fr; align-items: start; } }
+    .contact-form { display: grid; gap: 12px; }
+    .contact-form textarea.input { min-height: 120px; resize: vertical; font: inherit; }
     .footer-brand { display: flex; gap: 12px; align-items: flex-start; }
     .footer-logo { width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0; }
     .brand-banner img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); }
@@ -815,7 +820,7 @@
       <button type="button" data-i18n="My Study Hub" onclick="switchWorkspace('hub')">My Study Hub</button>
       <button type="button" onclick="switchWorkspace('privacy')">Privacy Policy</button>
       <button type="button" onclick="switchWorkspace('terms')">Terms and Conditions</button>
-      <a href="mailto:princeji9305@gmail.com">Email the team</a>
+      <a href="#contact" onclick="goToContact(); return false;">Send a message</a>
     </nav>
   </header>
 
@@ -845,7 +850,7 @@
   </dialog>
 
   <!-- Floating contact and back to top -->
-  <a class="float-contact" href="mailto:princeji9305@gmail.com" aria-label="Email the NiyuktiPoints team">
+  <a class="float-contact" href="#contact" onclick="goToContact(); return false;" aria-label="Send a message to the NiyuktiPoints team">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
     Contact
   </a>
@@ -993,7 +998,7 @@
           </details>
           <details>
             <summary>How do I contact the team?</summary>
-            <p>Email <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>, or join the <a href="https://t.me/KP_CA" target="_blank" rel="noopener noreferrer">Telegram community</a>.</p>
+            <p>Send a message with the <a href="#contact" onclick="goToContact(); return false;">contact form</a> at the bottom of the page, or join the <a href="https://t.me/KP_CA" target="_blank" rel="noopener noreferrer">Telegram community</a>.</p>
           </details>
         </div>
       </section>
@@ -1503,6 +1508,13 @@
       <details class="panel admin-section" ontoggle="if (this.open) loadCampaignSummary()">
         <summary><h3>10. Campaign Links (UTM, last 30 days)</h3></summary><div class="admin-tools"><p>Visits that came from links with utm_source, utm_medium and utm_campaign. Counts only; visitor IDs are not shown.</p></div>
         <div id="campaign-summary" style="display:flex; flex-direction:column; gap:8px;"><p class="empty-state">Opening this section loads the counts.</p></div>
+        <details class="panel admin-section" ontoggle="if (this.open) loadContactMessages()">
+          <summary><h3>11. Contact form messages (`contact_messages`)</h3></summary>
+          <div class="admin-tools">
+            <p>Messages sent from the contact form at the bottom of the site. Only you can see them. Reply from your own email.</p>
+            <div id="contact-admin-list"></div>
+          </div>
+        </details>
       </details>
 
     </div>
@@ -1559,13 +1571,13 @@
 
         <h2>8. How long we keep data, and deleting it</h2>
         <p><strong>Error reports:</strong> if the app hits an error, we record the error message, the section of the app you were in, and your user ID if you are signed in. We use these to fix bugs. Administrators clear reports older than 30 days during regular cleanup.</p>
-        <p>We keep your data while your account exists. To delete your account, email <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a> from the address you signed in with. We delete your profile and your private records (attempts, notifications and submissions) within 30 days. If an older form stored a phone number, it is deleted with those records. Public doubts and answers stay so other students' discussions remain intact, but your name is removed from them. Administrator log entries are kept for accountability.</p>
+        <p>We keep your data while your account exists. To delete your account, send a message through the <a href="#contact" onclick="goToContact(); return false;">contact form</a> at the bottom of the page, using the address you signed in with. We delete your profile and your private records (attempts, notifications and submissions) within 30 days. If an older form stored a phone number, it is deleted with those records. Public doubts and answers stay so other students' discussions remain intact, but your name is removed from them. Administrator log entries are kept for accountability.</p>
 
         <h2>9. Changes</h2>
         <p>If we change this policy, we update the effective date above.</p>
 
         <h2>10. Contact</h2>
-        <p>For data questions or deletion requests, contact the Chief Administrator at <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>.</p>
+        <p>For data questions or deletion requests, use the <a href="#contact" onclick="goToContact(); return false;">contact form</a> at the bottom of the page.</p>
       </article>
     </div>
   </section>
@@ -1598,7 +1610,7 @@
         </ul>
 
         <h2>5. Submissions and copyright</h2>
-        <p>Only submit material you have the right to share for educational use. Administrators may approve, edit or remove submissions. Copyright takedown requests can be sent to <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>.</p>
+        <p>Only submit material you have the right to share for educational use. Administrators may approve, edit or remove submissions. Copyright takedown requests can be sent through the <a href="#contact" onclick="goToContact(); return false;">contact form</a>.</p>
 
         <h2>6. Availability</h2>
         <p>The service is provided as it is. We may change, pause or remove features. The offline copy of the app may not show the latest content until you are back online.</p>
@@ -1607,7 +1619,7 @@
         <p>You may stop using NiyuktiPoints at any time and ask us to delete your account as described in the Privacy Policy. We may suspend or remove accounts that break these terms.</p>
 
         <h2>8. Contact</h2>
-        <p>Questions about these terms: <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>.</p>
+        <p>Questions about these terms: use the <a href="#contact" onclick="goToContact(); return false;">contact form</a> at the bottom of the page.</p>
       </article>
     </div>
   </section>
@@ -1651,6 +1663,31 @@
   </nav>
 
   <!-- Footer -->
+  <!-- Contact form. Messages go to the admin inbox. The owner email is not shown on the site. -->
+  <section id="contact" class="contact-section" aria-labelledby="contact-title">
+    <div class="container">
+      <div class="contact-card">
+        <div>
+          <h2 id="contact-title">Contact the team</h2>
+          <p>Ask about study material, a notice or your account. Enter the email you want us to reply to.</p>
+        </div>
+        <form id="contact-form" class="contact-form" onsubmit="handleContactSubmit(event)" autocomplete="off">
+          <input type="text" name="hp_contact" id="hp-contact-trap" class="hp-trap" tabindex="-1" autocomplete="off" />
+          <label for="contact-name" class="sr-only">Your name</label>
+          <input type="text" id="contact-name" class="input" required maxlength="80" placeholder="Your name" />
+          <label for="contact-email" class="sr-only">Your email</label>
+          <input type="email" id="contact-email" class="input" required maxlength="200" placeholder="Your email" />
+          <label for="contact-message" class="sr-only">Your message</label>
+          <textarea id="contact-message" class="input" required minlength="10" maxlength="2000" rows="5" placeholder="Your message (10 to 2000 characters)"></textarea>
+          <div>
+            <button type="submit" class="btn btn-primary" id="contact-btn">Send message</button>
+          </div>
+        </form>
+        <p id="contact-status" class="form-status" role="status" aria-live="polite" hidden></p>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <div class="container footer-grid">
       <div class="footer-brand">
@@ -1658,7 +1695,7 @@
         <div>
         <strong style="color:var(--text-primary);">NiyuktiPoints</strong><br />
         Study portal for BTEUP diploma and Junior Engineer exam candidates.<br />
-        <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>
+        <a href="#contact" onclick="goToContact(); return false;">Contact form</a>
         </div>
       </div>
       <nav class="footer-links" aria-label="Footer">
@@ -1815,6 +1852,42 @@
       el.className = 'form-status ' + (type === 'ok' ? 'ok' : 'error');
       el.textContent = message;
       el.hidden = false;
+    }
+
+    function goToContact() {
+      const section = document.getElementById('contact');
+      if (!section) return;
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        const name = document.getElementById('contact-name');
+        if (name) name.focus({ preventScroll: true });
+      }, 300);
+    }
+
+    async function handleContactSubmit(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const trap = document.getElementById('hp-contact-trap');
+      if (trap && trap.value) { form.reset(); return formStatus('contact-status', 'ok', 'Thanks, your message was sent.'); }
+      const name = document.getElementById('contact-name').value.trim();
+      const email = document.getElementById('contact-email').value.trim();
+      const message = document.getElementById('contact-message').value.trim();
+      if (!name || name.length > 80) return formStatus('contact-status', 'error', 'Enter your name (up to 80 characters).');
+      if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return formStatus('contact-status', 'error', 'Enter a valid email address.');
+      if (message.length < 10 || message.length > 2000) return formStatus('contact-status', 'error', 'Message must be 10 to 2000 characters.');
+      if (!sb) return formStatus('contact-status', 'error', 'Messages are unavailable right now. Please try again later.');
+      const btn = document.getElementById('contact-btn');
+      btn.disabled = true;
+      try {
+        const { error } = await sb.rpc('submit_contact_message', { p_name: name, p_email: email, p_message: message });
+        if (error) return formStatus('contact-status', 'error', 'Your message was not sent. ' + error.message);
+        form.reset();
+        formStatus('contact-status', 'ok', 'Thanks, your message was sent.');
+      } catch (err) {
+        formStatus('contact-status', 'error', 'Your message was not sent. Check your connection and try again.');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     // Resolves true only when the user presses the confirm button in the dialog.
@@ -3249,6 +3322,40 @@
         notify('Topper added to Hall of Fame!');
         fetchAllDatabaseTables();
       }
+    }
+
+    async function loadContactMessages() {
+      const box = document.getElementById('contact-admin-list');
+      if (!box || !sb) return;
+      if (!isUserAdmin()) { box.innerHTML = '<p class="empty-state">Administrator access is needed to view this.</p>'; return; }
+      box.innerHTML = '<p class="empty-state">Loading messages...</p>';
+      const { data, error } = await sb.from('contact_messages').select('id, created_at, name, email, message, is_read').order('created_at', { ascending: false }).limit(100);
+      if (error) { box.innerHTML = '<p class="empty-state">Could not load messages. ' + esc(error.message) + '</p>'; return; }
+      if (!data || !data.length) { box.innerHTML = '<p class="empty-state">No messages yet.</p>'; return; }
+      box.innerHTML = data.map((m) => `
+        <div class="campaign-row" style="flex-direction:column; align-items:stretch;">
+          <div><strong>${esc(m.name)}</strong> &lt;${esc(m.email)}&gt; ${m.is_read ? '' : '<strong>(new)</strong>'} <span class="mono">${esc(new Date(m.created_at).toLocaleString())}</span></div>
+          <p style="white-space:pre-wrap; margin:6px 0;">${esc(m.message)}</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${m.is_read ? '' : `<button type="button" class="btn btn-outline" onclick="markContactRead(${Number(m.id)})">Mark read</button>`}
+            <button type="button" class="btn btn-outline" onclick="deleteContactMessage(${Number(m.id)})">Delete</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function markContactRead(id) {
+      if (!isUserAdmin()) return;
+      const { error } = await sb.from('contact_messages').update({ is_read: true }).eq('id', id);
+      if (error) notify('Update failed: ' + error.message);
+      loadContactMessages();
+    }
+
+    async function deleteContactMessage(id) {
+      if (!isUserAdmin()) return;
+      if (!(await askConfirm('Delete this message? This cannot be undone.', 'Delete'))) return;
+      const { error } = await sb.from('contact_messages').delete().eq('id', id);
+      if (error) notify('Delete failed: ' + error.message);
+      loadContactMessages();
     }
 
     async function adminDeleteRow(tableName, rowId) {

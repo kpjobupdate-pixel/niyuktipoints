@@ -9,5 +9,5 @@
 
 ## Contact & Verification
 - **Portal URL:** https://niyuktipoints.vercel.app/
-- **Support Email:** kp.team.support@gmail.com
+- **Contact form:** https://niyuktipoints.vercel.app/#contact
 - **Telegram Community:** https://t.me/KP_CA
