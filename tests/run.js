@@ -360,14 +360,14 @@ const check = (name, ok, detail) => {
   check('avatar initials use a real whitespace regex', html.includes("split(/\\s+/).slice(0, 2)"));
   const png = fs.readFileSync(path.join(root, 'social-preview.png'));
   check('social preview is 1200 x 630', png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 630);
-  check('favicon.svg and favicon.ico exist', fs.existsSync(path.join(root, 'favicon.svg')) && fs.existsSync(path.join(root, 'favicon.ico')));
+  check('favicon-32.png and favicon.ico exist', fs.existsSync(path.join(root, 'favicon-32.png')) && fs.existsSync(path.join(root, 'favicon.ico')));
   const title = html.match(/<title>([^<]*)<\/title>/);
   check('page title has no em dash', Boolean(title) && !title[1].includes('—'), title && title[1]);
   const footer = html.slice(html.indexOf('<footer>'), html.indexOf('</footer>'));
   check('footer shows the copyright year', footer.includes('&copy; 2026 NiyuktiPoints'));
   check('footer has no em dash', !footer.includes('—'));
   const notFound = read('404.html');
-  check('404 page has no em dash and uses the favicon', !notFound.includes('—') && notFound.includes('href="/favicon.svg"'));
+  check('404 page has no em dash and uses the favicon', !notFound.includes('—') && notFound.includes('href="/favicon-32.png"'));
   const csp = JSON.parse(read('vercel.json')).headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
   check('CSP blocks plugins, base-tag changes, form redirects and framing', ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"].every((d) => csp.includes(d)));
   check('.vercelignore keeps supabase, tests and CI out of the deployment', /^supabase\/$/m.test(read('.vercelignore')) && /^tests\/$/m.test(read('.vercelignore')) && /^\.github\/$/m.test(read('.vercelignore')));
