@@ -708,6 +708,15 @@
     @media (min-width: 900px) { .contact-card { grid-template-columns: 1fr 1.4fr; align-items: start; } }
     .contact-form { display: grid; gap: 12px; }
     .contact-form textarea.input { min-height: 120px; resize: vertical; font: inherit; }
+    .cms-bar { position: sticky; top: 0; z-index: 95; background: var(--brand); color: #ffffff; }
+    .cms-bar[hidden] { display: none; }
+    .cms-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+    .cms-bar-label { font-size: 0.85rem; font-weight: 600; }
+    .cms-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cms-bar .btn-outline { color: #ffffff; border-color: #ffffff; background: transparent; }
+    .cms-bar .btn-primary { background: #ffffff; color: var(--brand); border-color: #ffffff; }
+    body.cms-editing [data-cms] { outline: 2px dashed var(--brand); outline-offset: 3px; cursor: pointer; }
+    .cms-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
     .footer-brand { display: flex; gap: 12px; align-items: flex-start; }
     .footer-logo { width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0; }
     .brand-banner img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); }
@@ -824,6 +833,31 @@
     </nav>
   </header>
 
+  <!-- Owner-only bar: edit this page. Hidden for everyone else. -->
+  <div id="cms-bar" class="cms-bar" hidden>
+    <div class="container cms-bar-inner">
+      <span class="cms-bar-label">Site owner</span>
+      <div class="cms-bar-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="cms-edit-toggle" onclick="toggleCmsEdit()">Edit this site</button>
+        <button type="button" class="btn btn-primary btn-sm" id="cms-publish-btn" onclick="publishCmsChanges()" hidden>Publish changes</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="cms-dialog" class="site-dialog" aria-labelledby="cms-dialog-title">
+    <form method="dialog" class="site-dialog-inner" onsubmit="event.preventDefault()">
+      <h3 id="cms-dialog-title">Edit text</h3>
+      <label for="cms-text" class="sr-only">Text</label>
+      <textarea id="cms-text" class="input" rows="5" maxlength="1200"></textarea>
+      <p class="form-status-hint">Drafts stay hidden from students until you publish them.</p>
+      <div class="cms-actions">
+        <button type="button" class="btn btn-outline" onclick="closeCmsDialog()">Cancel</button>
+        <button type="button" class="btn btn-outline" onclick="saveCmsText(false)">Save draft</button>
+        <button type="button" class="btn btn-primary" onclick="saveCmsText(true)">Save and publish</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Search dialog -->
   <dialog id="site-search-dialog" class="site-dialog" aria-labelledby="site-search-title">
     <form method="dialog" class="site-dialog-inner" onsubmit="event.preventDefault()">
@@ -871,19 +905,19 @@
       <section class="hero-card">
         <div>
           <span class="eyebrow-tag">BTEUP • UPPCL JE • SSC JE • RRB JE</span>
-          <h1>BTEUP Diploma Notes, Previous Year Papers and CBT Mock Tests</h1>
-          <p>Built for Polytechnic Diploma students across Electrical, Mechanical, Civil, and Computer Science departments. Download semester notes, solve timed CBT practice sets, and follow notices added by the Administrator.</p>
+          <h1 data-cms="hero.title" data-cms-label="Main heading">BTEUP Diploma Notes, Previous Year Papers and CBT Mock Tests</h1>
+          <p data-cms="hero.body" data-cms-label="Intro text">Built for Polytechnic Diploma students across Electrical, Mechanical, Civil, and Computer Science departments. Download semester notes, solve timed CBT practice sets, and follow notices added by the Administrator.</p>
           
           <!-- One Clear Primary Call to Action -->
           <div class="cta-row">
-            <button type="button" class="btn btn-primary" onclick="switchWorkspace('library')">Browse Study Library</button>
+            <button type="button" class="btn btn-primary" data-cms="hero.cta" data-cms-label="Button label" onclick="switchWorkspace('library')">Browse Study Library</button>
           </div>
         </div>
 
         <div class="hero-photo-frame">
           <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80" alt="Electrical Engineering Laboratory Instrumentation and Circuit Testing" fetchpriority="high" />
           <div class="photo-caption">
-            <strong style="display:block; font-size:0.95rem;">Diploma and Junior Engineer exam prep</strong>
+            <strong style="display:block; font-size:0.95rem;" data-cms="hero.caption" data-cms-label="Photo caption">Diploma and Junior Engineer exam prep</strong>
             <span>Notes for Machines, Power Systems, Switchgear, Surveying, Mechanics and CS.</span>
           </div>
         </div>
@@ -910,8 +944,8 @@
               <span class="dept-code">EE</span>
             </div>
             <div class="dept-body">
-              <h3>Electrical Engineering</h3>
-              <p>Electrical Machines, Power Systems, UEE, Switchgear & UPPCL JE</p>
+              <h3 data-cms="dept.EE.name" data-cms-label="Department name">Electrical Engineering</h3>
+              <p data-cms="dept.EE.desc" data-cms-label="Department description">Electrical Machines, Power Systems, UEE, Switchgear & UPPCL JE</p>
             </div>
           </article>
 
@@ -921,8 +955,8 @@
               <span class="dept-code">ME</span>
             </div>
             <div class="dept-body">
-              <h3>Mechanical Engineering</h3>
-              <p>Thermodynamics, Fluid Mechanics, Theory of Machines & CAD</p>
+              <h3 data-cms="dept.ME.name" data-cms-label="Department name">Mechanical Engineering</h3>
+              <p data-cms="dept.ME.desc" data-cms-label="Department description">Thermodynamics, Fluid Mechanics, Theory of Machines & CAD</p>
             </div>
           </article>
 
@@ -932,8 +966,8 @@
               <span class="dept-code">CE</span>
             </div>
             <div class="dept-body">
-              <h3>Civil Engineering</h3>
-              <p>Surveying, Concrete Technology, Soil Mechanics & Estimating</p>
+              <h3 data-cms="dept.CE.name" data-cms-label="Department name">Civil Engineering</h3>
+              <p data-cms="dept.CE.desc" data-cms-label="Department description">Surveying, Concrete Technology, Soil Mechanics & Estimating</p>
             </div>
           </article>
 
@@ -943,8 +977,8 @@
               <span class="dept-code">CS / IT</span>
             </div>
             <div class="dept-body">
-              <h3>Computer Science & IT</h3>
-              <p>Data Structures, DBMS, Operating Systems, Networks & Web</p>
+              <h3 data-cms="dept.CS.name" data-cms-label="Department name">Computer Science & IT</h3>
+              <p data-cms="dept.CS.desc" data-cms-label="Department description">Data Structures, DBMS, Operating Systems, Networks & Web</p>
             </div>
           </article>
         </div>
@@ -1694,7 +1728,7 @@
         <img class="footer-logo" src="/icon-192.png" alt="" width="44" height="44" loading="lazy" />
         <div>
         <strong style="color:var(--text-primary);">NiyuktiPoints</strong><br />
-        Study portal for BTEUP diploma and Junior Engineer exam candidates.<br />
+        <span data-cms="footer.about" data-cms-label="Footer text">Study portal for BTEUP diploma and Junior Engineer exam candidates.</span><br />
         <a href="#contact" onclick="goToContact(); return false;">Contact form</a>
         </div>
       </div>
@@ -1889,6 +1923,144 @@
         btn.disabled = false;
       }
     }
+
+    // ---- Site content: text blocks the owner edits on the student page ----
+    let siteContent = {};
+    let siteDrafts = {};
+    let siteOwnerFlag = false;
+    let cmsEditing = false;
+    let cmsActiveKey = null;
+    const cmsDirty = new Set();
+
+    async function loadSiteContent() {
+      if (!sb) return;
+      const { data, error } = await sb.rpc('get_site_content');
+      if (error) return;
+      siteContent = {};
+      (data || []).forEach((row) => { siteContent[row.key] = row; });
+      applySiteContent();
+    }
+
+    async function refreshSiteOwner() {
+      siteOwnerFlag = false;
+      siteDrafts = {};
+      cmsDirty.clear();
+      if (sb && activeUser) {
+        const { data, error } = await sb.rpc('is_site_owner');
+        siteOwnerFlag = !error && data === true;
+      }
+      if (siteOwnerFlag) {
+        const { data } = await sb.from('site_items').select('key, draft, published');
+        (data || []).forEach((row) => {
+          siteDrafts[row.key] = row;
+          if (JSON.stringify(row.draft) !== JSON.stringify(row.published)) cmsDirty.add(row.key);
+        });
+      } else {
+        cmsEditing = false;
+      }
+      applySiteContent();
+      renderCmsControls();
+    }
+
+    function cmsTextFor(key) {
+      if (siteOwnerFlag && siteDrafts[key] && siteDrafts[key].draft && typeof siteDrafts[key].draft.text === 'string') {
+        return siteDrafts[key].draft.text;
+      }
+      const item = siteContent[key];
+      return item && item.value && typeof item.value.text === 'string' ? item.value.text : null;
+    }
+
+    function applySiteContent() {
+      document.querySelectorAll('[data-cms]').forEach((el) => {
+        const text = cmsTextFor(el.dataset.cms);
+        if (text !== null) el.textContent = text;
+      });
+    }
+
+    function renderCmsControls() {
+      const bar = document.getElementById('cms-bar');
+      if (!bar) return;
+      bar.hidden = !siteOwnerFlag;
+      document.body.classList.toggle('cms-editing', siteOwnerFlag && cmsEditing);
+      document.getElementById('cms-edit-toggle').textContent = cmsEditing ? 'Exit edit mode' : 'Edit this site';
+      const publish = document.getElementById('cms-publish-btn');
+      publish.hidden = !cmsEditing;
+      publish.textContent = cmsDirty.size ? 'Publish changes (' + cmsDirty.size + ')' : 'Nothing to publish';
+      publish.disabled = cmsDirty.size === 0;
+    }
+
+    function toggleCmsEdit() {
+      if (!siteOwnerFlag) return notify('Owner sign-in is required.');
+      cmsEditing = !cmsEditing;
+      renderCmsControls();
+    }
+
+    function openCmsDialog(key, el) {
+      cmsActiveKey = key;
+      document.getElementById('cms-dialog-title').textContent = 'Edit: ' + (el.dataset.cmsLabel || 'text');
+      const current = cmsTextFor(key);
+      document.getElementById('cms-text').value = current !== null ? current : el.textContent.trim();
+      document.getElementById('cms-dialog').showModal();
+      document.getElementById('cms-text').focus();
+    }
+
+    function closeCmsDialog() {
+      cmsActiveKey = null;
+      const dialog = document.getElementById('cms-dialog');
+      if (dialog.open) dialog.close();
+    }
+
+    async function saveCmsText(publish) {
+      if (!siteOwnerFlag || !sb || !cmsActiveKey) return;
+      const key = cmsActiveKey;
+      const text = document.getElementById('cms-text').value.trim();
+      if (!text) return notify('Text cannot be empty.');
+      const { error } = await sb.rpc('site_save_draft', { p_key: key, p_kind: 'text', p_sort: 0, p_draft: { text } });
+      if (error) return notify('Save failed: ' + error.message);
+      const previousPublished = siteDrafts[key] ? siteDrafts[key].published : null;
+      siteDrafts[key] = { key, draft: { text }, published: previousPublished };
+      cmsDirty.add(key);
+      if (publish) {
+        const { error: publishError } = await sb.rpc('site_publish_item', { p_key: key });
+        if (publishError) return notify('Publish failed: ' + publishError.message);
+        siteDrafts[key].published = { text };
+        siteContent[key] = { key, kind: 'text', value: { text } };
+        cmsDirty.delete(key);
+        notify('Published. Students see the change now.');
+      } else {
+        notify('Draft saved. It is not live until you publish.');
+      }
+      closeCmsDialog();
+      applySiteContent();
+      renderCmsControls();
+    }
+
+    async function publishCmsChanges() {
+      if (!siteOwnerFlag || !sb || cmsDirty.size === 0) return;
+      const keys = Array.from(cmsDirty);
+      for (const key of keys) {
+        const { error } = await sb.rpc('site_publish_item', { p_key: key });
+        if (error) return notify('Publish stopped at ' + key + ': ' + error.message);
+        const draft = siteDrafts[key] ? siteDrafts[key].draft : null;
+        if (draft) {
+          siteDrafts[key].published = draft;
+          siteContent[key] = { key, kind: 'text', value: draft };
+        }
+        cmsDirty.delete(key);
+      }
+      notify('Published ' + keys.length + ' change' + (keys.length === 1 ? '' : 's') + '.');
+      renderCmsControls();
+    }
+
+    // In edit mode a click on an editable block opens its editor instead of its normal action.
+    document.addEventListener('click', (event) => {
+      if (!cmsEditing || !siteOwnerFlag) return;
+      const el = event.target.closest('[data-cms]');
+      if (!el) return;
+      event.preventDefault();
+      event.stopPropagation();
+      openCmsDialog(el.dataset.cms, el);
+    }, true);
 
     // Resolves true only when the user presses the confirm button in the dialog.
     function askConfirm(message, okLabel = 'Confirm') {
@@ -3638,6 +3810,7 @@
           activeUser = session ? session.user : null;
           if (activeUser) {
             await syncUserProfile(activeUser);
+            refreshSiteOwner();
             if (window.location.hash === '#admin' && isUserAdmin()) {
               switchWorkspace('admin', true);
             }
@@ -3645,12 +3818,14 @@
               history.replaceState(null, '', window.location.pathname);
             }
           } else {
+            refreshSiteOwner();
             refreshHeaderAuthUI();
             renderSecretAchievementMount();
           }
         });
 
         captureCampaignVisit();
+        loadSiteContent();
         await fetchAllDatabaseTables();
         subscribeRealtimeFeed();
       } else {
