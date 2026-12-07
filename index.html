@@ -955,6 +955,18 @@
 
       </div>
 
+      <!-- Leaderboard: names, branch, coins and study hours only. No emails. -->
+      <div class="panel" style="margin-bottom:32px;">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:1.25rem;">Top Students Leaderboard</h2>
+            <p>Ranked by reward coins, then study hours. Email addresses are never shown.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadLeaderboard()">Refresh</button>
+        </div>
+        <div id="leaderboard-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
       <!-- Verified Student Reviews Section -->
       <div class="panel">
         <div class="section-head" style="margin-bottom:14px;">
@@ -1514,6 +1526,9 @@
       if (viewKey === 'admin' && isUserAdmin()) {
         loadAdminSubmissions();
         loadAdminAuditLog();
+      }
+      if (viewKey === 'community') {
+        loadLeaderboard();
       }
     }
 
@@ -2545,6 +2560,32 @@
         notify('Submission approved' + (approval && approval.awarded ? ' and reward coins credited!' : '.'));
       }
       loadAdminSubmissions();
+    }
+
+    async function loadLeaderboard() {
+      if (!sb) return;
+      const box = document.getElementById('leaderboard-list');
+      if (!activeUser) {
+        box.innerHTML = `<div class="empty-state">Sign in to see the leaderboard.</div>`;
+        return;
+      }
+      const { data, error } = await sb.rpc('get_leaderboard', { p_limit: 20 });
+      if (error) {
+        box.innerHTML = `<div class="empty-state">The leaderboard could not be loaded. Please try again.</div>`;
+        return;
+      }
+      if (!data || !data.length) {
+        box.innerHTML = `<div class="empty-state">No ranked students yet.</div>`;
+        return;
+      }
+      box.innerHTML = data.map(r => `
+        <div class="notice-item">
+          <div>
+            <strong>#${Number(r.rank_no)} ${esc(r.display_name)}</strong>
+            <span class="notice-date">${esc(r.branch || 'Branch not set')} • ${Number(r.study_hours || 0).toFixed(1)} study hours</span>
+          </div>
+          <div style="font-weight:700;">${Number(r.coins || 0)} coins</div>
+        </div>`).join('');
     }
 
     async function loadAdminAuditLog() {
