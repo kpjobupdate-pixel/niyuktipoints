@@ -1393,7 +1393,6 @@
   <script>
     const SUPABASE_URL = 'https://tcezxjtyihyuorslkqif.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xRGhaPLQesDYElQjvXPluQ_BT9aGl6r';
-    const ADMIN_EMAIL = 'princeji9305@gmail.com';
 
     let sb = null;
     let activeUser = null;
@@ -1462,11 +1461,10 @@
       setTimeout(() => item.remove(), 3600);
     }
 
+    // Admin status comes from the server: profiles.is_admin, set from public.admin_emails.
     function isUserAdmin() {
       if (!activeUser) return false;
-      const emailMatch = activeUser.email && activeUser.email.toLowerCase().trim() === ADMIN_EMAIL;
-      const flagMatch = activeProfile && activeProfile.is_admin === true;
-      return Boolean(emailMatch || flagMatch);
+      return Boolean(activeProfile && activeProfile.is_admin === true);
     }
 
     // 2. WORKSPACE ROUTING & DYNAMIC TITLES
@@ -2556,6 +2554,9 @@
           activeUser = session ? session.user : null;
           if (activeUser) {
             await syncUserProfile(activeUser);
+            if (window.location.hash === '#admin' && isUserAdmin()) {
+              switchWorkspace('admin', true);
+            }
             if (window.location.hash && window.location.hash.includes('access_token')) {
               history.replaceState(null, '', window.location.pathname);
             }
@@ -2576,7 +2577,8 @@
 
       // Restore workspace view from URL hash if valid
       const initialHash = window.location.hash.replace('#', '').trim();
-      if (VIEW_TITLES[initialHash]) {
+      // Admin view waits for the profile, so a reload on #admin does not show "restricted".
+      if (VIEW_TITLES[initialHash] && initialHash !== 'admin') {
         switchWorkspace(initialHash, true);
       }
     });
