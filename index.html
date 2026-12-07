@@ -679,31 +679,32 @@
       <nav class="desktop-nav" aria-label="Primary Workspace Navigation">
         <button type="button" class="nav-tab active" data-view="overview" onclick="switchWorkspace('overview')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>Overview</span>
+          <span data-i18n="Overview">Overview</span>
         </button>
         <button type="button" class="nav-tab" data-view="library" onclick="switchWorkspace('library')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>Study Library</span>
+          <span data-i18n="Study Library">Study Library</span>
         </button>
         <button type="button" class="nav-tab" data-view="cbt" onclick="switchWorkspace('cbt')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span>CBT Mock Tests</span>
+          <span data-i18n="CBT Mock Tests">CBT Mock Tests</span>
         </button>
         <button type="button" class="nav-tab" data-view="community" onclick="switchWorkspace('community')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span>Doubts & Q&A</span>
+          <span data-i18n="Doubts &amp; Q&amp;A">Doubts & Q&A</span>
         </button>
         <button type="button" class="nav-tab" data-view="hub" onclick="switchWorkspace('hub')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span>My Study Hub</span>
+          <span data-i18n="My Study Hub">My Study Hub</span>
         </button>
         <button type="button" class="nav-tab" id="desktop-admin-btn" data-view="admin" onclick="switchWorkspace('admin')" style="display:none; color:var(--accent-red);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>Admin Studio</span>
+          <span data-i18n="Admin Studio">Admin Studio</span>
         </button>
       </nav>
 
       <div class="header-controls">
+        <button type="button" class="btn btn-outline btn-sm" id="lang-toggle-btn" onclick="toggleLanguage()" lang="hi">हिन्दी</button>
         <button type="button" class="btn btn-outline btn-sm" id="theme-toggle-btn" onclick="toggleColorTheme()">Dark Theme</button>
 
         <!-- Google OAuth Only Sign-In -->
@@ -763,7 +764,7 @@
       <section style="margin-bottom:36px;">
         <div class="section-head">
           <div>
-            <h2>Engineering Departments</h2>
+            <h2 data-i18n="Engineering Departments">Engineering Departments</h2>
             <p>Select your branch to open filtered semester notes and PYQ papers</p>
           </div>
         </div>
@@ -820,7 +821,7 @@
         <div class="panel">
           <div class="section-head" style="margin-bottom:14px;">
             <div>
-              <h2 style="font-size:1.2rem;">Official Notice Board</h2>
+              <h2 style="font-size:1.2rem;" data-i18n="Official Notice Board">Official Notice Board</h2>
               <p>Live circulars, exam schedules & recruitment updates from database</p>
             </div>
           </div>
@@ -832,7 +833,7 @@
         <div class="panel">
           <div class="section-head" style="margin-bottom:14px;">
             <div>
-              <h2 style="font-size:1.2rem;">Polytechnic Hall of Fame</h2>
+              <h2 style="font-size:1.2rem;" data-i18n="Polytechnic Hall of Fame">Polytechnic Hall of Fame</h2>
               <p>Verified merit holders & competitive exam qualifiers</p>
             </div>
           </div>
@@ -852,7 +853,7 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>Diploma Study Material & PYQ Library</h2>
+          <h2 data-i18n="Diploma Study Material &amp; PYQ Library">Diploma Study Material & PYQ Library</h2>
           <p>Filter verified notes, syllabus copies, and solved papers by branch and semester</p>
         </div>
       </div>
@@ -877,7 +878,7 @@
           <option value="6th Sem">6th Semester</option>
           <option value="JE Exam">JE Exam Prep</option>
         </select>
-        <button type="button" class="btn btn-outline" onclick="resetLibraryFilters()" style="min-width:110px;">Reset</button>
+        <button type="button" class="btn btn-outline" onclick="resetLibraryFilters()" style="min-width:110px;" data-i18n="Reset">Reset</button>
       </div>
       <p id="lib-result-count" style="font-size:0.86rem; color:var(--text-muted); margin:10px 0 14px;" aria-live="polite"></p>
 
@@ -904,7 +905,7 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>Technical CBT Mock Test Arena</h2>
+          <h2 data-i18n="Technical CBT Mock Test Arena">Technical CBT Mock Test Arena</h2>
           <p>Attempt timed multiple-choice tests published by the Administrator</p>
         </div>
       </div>
@@ -932,10 +933,10 @@
       <div class="panel" style="margin-top:28px;">
         <div class="section-head" style="margin-bottom:12px;">
           <div>
-            <h2 style="font-size:1.25rem;">My Mock Test History</h2>
+            <h2 style="font-size:1.25rem;" data-i18n="My Mock Test History">My Mock Test History</h2>
             <p>The graph shows your last 10 scores, oldest on the left. The full list is below.</p>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="loadCbtHistory()">Refresh</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadCbtHistory()" data-i18n="Refresh">Refresh</button>
         </div>
         <div id="cbt-history-chart" style="margin-bottom:16px;"></div>
         <div id="cbt-history-list" style="display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto;"></div>
@@ -952,10 +953,10 @@
       <div class="panel" style="margin-bottom:24px;">
         <div class="section-head" style="margin-bottom:12px;">
           <div>
-            <h2 style="font-size:1.25rem;">Your Notifications</h2>
+            <h2 style="font-size:1.25rem;" data-i18n="Your Notifications">Your Notifications</h2>
             <p>Alerts when someone answers your doubt, or when your answer is marked as the solution</p>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="markAllNotificationsRead()">Mark all read</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="markAllNotificationsRead()" data-i18n="Mark all read">Mark all read</button>
         </div>
         <div id="notifications-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
@@ -966,7 +967,7 @@
         <div>
           <div class="section-head" style="margin-bottom:12px;">
             <div>
-              <h2>Academic & Exam Doubts Q&A</h2>
+              <h2 data-i18n="Academic &amp; Exam Doubts Q&amp;A">Academic & Exam Doubts Q&A</h2>
               <p>Post subject-specific questions for peer and faculty resolution</p>
             </div>
           </div>
@@ -989,10 +990,10 @@
       <div class="panel" style="margin-bottom:32px;">
         <div class="section-head" style="margin-bottom:14px;">
           <div>
-            <h2 style="font-size:1.25rem;">Top Students Leaderboard</h2>
+            <h2 style="font-size:1.25rem;" data-i18n="Top Students Leaderboard">Top Students Leaderboard</h2>
             <p>Ranked by reward coins, then study hours. Email addresses are never shown.</p>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="loadLeaderboard()">Refresh</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="loadLeaderboard()" data-i18n="Refresh">Refresh</button>
         </div>
         <div id="leaderboard-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
@@ -1001,7 +1002,7 @@
       <div class="panel">
         <div class="section-head" style="margin-bottom:14px;">
           <div>
-            <h2 style="font-size:1.25rem;">Student Reviews & Platform Feedback</h2>
+            <h2 style="font-size:1.25rem;" data-i18n="Student Reviews &amp; Platform Feedback">Student Reviews & Platform Feedback</h2>
             <p>Real feedback submitted by registered diploma students</p>
           </div>
         </div>
@@ -1029,7 +1030,7 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>My Engineering Study Hub</h2>
+          <h2 data-i18n="My Engineering Study Hub">My Engineering Study Hub</h2>
           <p>Manage your academic profile, coins wallet, and database-verified study time</p>
         </div>
         <button type="button" class="btn btn-outline" id="hub-logout-btn" onclick="signOutCurrentUser()" style="display:none;">Sign Out</button>
@@ -1474,27 +1475,27 @@
   <nav class="mobile-nav" id="mobile-bottom-bar" aria-label="Mobile Workspace Navigation">
     <button type="button" class="mob-nav-btn active" data-view="overview" onclick="switchWorkspace('overview')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      <span>Home</span>
+      <span data-i18n="Home">Home</span>
     </button>
     <button type="button" class="mob-nav-btn" data-view="library" onclick="switchWorkspace('library')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      <span>Library</span>
+      <span data-i18n="Library">Library</span>
     </button>
     <button type="button" class="mob-nav-btn" data-view="cbt" onclick="switchWorkspace('cbt')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      <span>CBT</span>
+      <span data-i18n="CBT">CBT</span>
     </button>
     <button type="button" class="mob-nav-btn" data-view="community" onclick="switchWorkspace('community')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      <span>Chat</span>
+      <span data-i18n="Doubts">Doubts</span>
     </button>
     <button type="button" class="mob-nav-btn" data-view="hub" onclick="switchWorkspace('hub')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>My Hub</span>
+      <span data-i18n="My Hub">My Hub</span>
     </button>
     <button type="button" class="mob-nav-btn" id="mobile-admin-btn" data-view="admin" onclick="switchWorkspace('admin')" style="display:none; color:var(--accent-red);">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      <span>Admin</span>
+      <span data-i18n="Admin">Admin</span>
     </button>
   </nav>
 
@@ -1645,11 +1646,84 @@
       renderResourcesGrid();
     }
 
+    // 2b. HINDI / ENGLISH. Elements with data-i18n show the English text by default.
+    // The attribute value is the English text, which is the lookup key in HI.
+    // Covers navigation, section headings and a few buttons. Other text stays English.
+    const HI = {
+      'Overview': 'ओवरव्यू',
+      'Study Library': 'अध्ययन लाइब्रेरी',
+      'CBT Mock Tests': 'सीबीटी मॉक टेस्ट',
+      'Doubts & Q&A': 'संदेह और प्रश्नोत्तर',
+      'My Study Hub': 'मेरा अध्ययन हब',
+      'Admin Studio': 'एडमिन स्टूडियो',
+      'Home': 'होम',
+      'Library': 'लाइब्रेरी',
+      'CBT': 'सीबीटी',
+      'Doubts': 'संदेह',
+      'My Hub': 'मेरा हब',
+      'Admin': 'एडमिन',
+      'Dark Theme': 'डार्क थीम',
+      'Light Theme': 'लाइट थीम',
+      'Refresh': 'ताज़ा करें',
+      'Reset': 'रीसेट',
+      'Mark all read': 'सभी पढ़ा हुआ करें',
+      'Engineering Departments': 'इंजीनियरिंग विभाग',
+      'Official Notice Board': 'आधिकारिक सूचना बोर्ड',
+      'Polytechnic Hall of Fame': 'पॉलिटेक्निक हॉल ऑफ़ फ़ेम',
+      'Diploma Study Material & PYQ Library': 'डिप्लोमा अध्ययन सामग्री और पिछले वर्षों के प्रश्नपत्र',
+      'Technical CBT Mock Test Arena': 'तकनीकी सीबीटी मॉक टेस्ट',
+      'My Mock Test History': 'मेरा मॉक टेस्ट इतिहास',
+      'Your Notifications': 'आपकी सूचनाएँ',
+      'Academic & Exam Doubts Q&A': 'शैक्षणिक और परीक्षा संबंधी संदेह व प्रश्नोत्तर',
+      'Top Students Leaderboard': 'टॉप छात्र लीडरबोर्ड',
+      'Student Reviews & Platform Feedback': 'छात्र समीक्षाएँ और प्लेटफ़ॉर्म पर प्रतिक्रिया',
+      'My Engineering Study Hub': 'मेरा इंजीनियरिंग अध्ययन हब',
+    };
+
+    let currentLang = 'en';
+
+    function tr(text) {
+      return currentLang === 'hi' && HI[text] ? HI[text] : text;
+    }
+
+    function themeLabel(isDark) {
+      return tr(isDark ? 'Light Theme' : 'Dark Theme');
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = tr(el.getAttribute('data-i18n'));
+      });
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.getElementById('theme-toggle-btn').textContent = themeLabel(dark);
+      document.getElementById('lang-toggle-btn').textContent = currentLang === 'hi' ? 'English' : 'हिन्दी';
+    }
+
+    function initLanguage() {
+      try {
+        currentLang = localStorage.getItem('np_lang') === 'hi' ? 'hi' : 'en';
+      } catch (err) {
+        currentLang = 'en';
+      }
+      applyLanguage();
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'hi' ? 'en' : 'hi';
+      try {
+        localStorage.setItem('np_lang', currentLang);
+      } catch (err) {
+        // Storage blocked: the switch still works for this visit.
+      }
+      applyLanguage();
+    }
+
     // 3. THEME & MOBILE KEYBOARD VIEWPORT HANDLER
     function initTheme() {
       const saved = localStorage.getItem('np_theme_mode') || 'light';
       document.documentElement.setAttribute('data-theme', saved);
-      document.getElementById('theme-toggle-btn').textContent = saved === 'dark' ? 'Light Theme' : 'Dark Theme';
+      document.getElementById('theme-toggle-btn').textContent = themeLabel(saved === 'dark');
     }
 
     function toggleColorTheme() {
@@ -1657,7 +1731,7 @@
       const next = current === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('np_theme_mode', next);
-      document.getElementById('theme-toggle-btn').textContent = next === 'dark' ? 'Light Theme' : 'Dark Theme';
+      document.getElementById('theme-toggle-btn').textContent = themeLabel(next === 'dark');
     }
 
     function recordCookieConsent(choice) {
@@ -2982,6 +3056,7 @@
 
     // 10. INITIALIZE APPLICATION ON LOAD
     window.addEventListener('DOMContentLoaded', async () => {
+      initLanguage();
       initTheme();
       if (!localStorage.getItem('np_cookie_consent_v2')) {
         document.getElementById('cookie-consent-box').style.display = 'block';

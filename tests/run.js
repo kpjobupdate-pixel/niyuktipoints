@@ -205,6 +205,104 @@ const check = (name, ok, detail) => {
   check('reporter never throws when the database client is missing', !threw);
 }
 
+// 6. Hindi/English labels: each data-i18n element's English text must equal its key,
+//    otherwise switching to English would change the text. Every Hindi key must be used.
+{
+  const html = read('index.html');
+  const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const re = /<(\w+)([^>]*?)data-i18n="([^"]*)"([^>]*)>([^<]*)<\/\1>/g;
+  let match;
+  let count = 0;
+  const mismatches = [];
+  const keys = new Set();
+  while ((match = re.exec(html))) {
+    count += 1;
+    const key = decode(match[3]);
+    keys.add(key);
+    if (key !== match[5].trim()) mismatches.push({ key, text: match[5].trim() });
+  }
+  check(`every data-i18n element shows its key in English (${count} checked)`, count > 0 && mismatches.length === 0, mismatches);
+
+  // Theme button labels are set by script, not by data-i18n.
+  const scriptKeys = new Set(['Dark Theme', 'Light Theme']);
+  const hiBlock = html.slice(html.indexOf('const HI = {'), html.indexOf('let currentLang'));
+  const hiKeys = [...hiBlock.matchAll(/^\s*'([^']+)':/gm)].map((m) => m[1]);
+  const unused = hiKeys.filter((k) => !keys.has(k) && !scriptKeys.has(k));
+  check(`every Hindi key is used by an element (${hiKeys.length} keys)`, hiKeys.length > 0 && unused.length === 0, unused);
+}
+
+// 7. Language toggle logic against a stub document: switching, saved choice,
+//    blocked storage, and theme label in Hindi.
+{
+  const html = read('index.html');
+  const block = html.slice(html.indexOf('const HI = {'), html.indexOf('    // 3. THEME & MOBILE'));
+
+  const makeApp = (storageBlocked, saved) => {
+    const store = saved ? { np_lang: saved } : {};
+    const themeBtn = { textContent: '' };
+    const langBtn = { textContent: '' };
+    const els = ['Overview', 'Refresh', 'Doubts & Q&A'].map((key) => ({ textContent: key, getAttribute: () => key }));
+    const docEl = {
+      lang: '',
+      attrs: { 'data-theme': 'light' },
+      getAttribute(name) { return this.attrs[name]; },
+      setAttribute(name, value) { this.attrs[name] = value; },
+    };
+    const ctx = {
+      document: {
+        documentElement: docEl,
+        querySelectorAll: () => els,
+        getElementById: (id) => (id === 'theme-toggle-btn' ? themeBtn : langBtn),
+      },
+      localStorage: {
+        getItem: (k) => {
+          if (storageBlocked) throw new Error('blocked');
+          return store[k] !== undefined ? store[k] : null;
+        },
+        setItem: (k, v) => {
+          if (storageBlocked) throw new Error('blocked');
+          store[k] = v;
+        },
+      },
+    };
+    const api = vm.runInNewContext(
+      block + '\n;({ toggleLanguage, initLanguage, get currentLang() { return currentLang; } });', ctx);
+    return { api, els, themeBtn, langBtn, store, docEl };
+  };
+
+  let app = makeApp(false, null);
+  app.api.initLanguage();
+  check('language starts in English', app.api.currentLang === 'en' && app.els[0].textContent === 'Overview' && app.langBtn.textContent === 'हिन्दी');
+
+  app.api.toggleLanguage();
+  check('toggle switches headings and nav to Hindi',
+    app.api.currentLang === 'hi' && app.els[0].textContent === 'ओवरव्यू' && app.els[1].textContent === 'ताज़ा करें' && app.els[2].textContent === 'संदेह और प्रश्नोत्तर',
+    app.els.map((e) => e.textContent));
+  check('toggle button offers English, page lang is hi', app.langBtn.textContent === 'English' && app.docEl.lang === 'hi');
+  check('choice is saved', app.store.np_lang === 'hi', app.store);
+
+  app.api.toggleLanguage();
+  check('toggling back restores English text exactly', app.els[0].textContent === 'Overview' && app.els[2].textContent === 'Doubts & Q&A');
+
+  const saved = makeApp(false, 'hi');
+  saved.api.initLanguage();
+  check('saved Hindi choice is applied on load', saved.api.currentLang === 'hi' && saved.els[0].textContent === 'ओवरव्यू');
+
+  const blocked = makeApp(true, null);
+  let threw = false;
+  try {
+    blocked.api.initLanguage();
+    blocked.api.toggleLanguage();
+  } catch (err) {
+    threw = true;
+  }
+  check('blocked storage does not stop the switch', !threw && blocked.api.currentLang === 'hi' && blocked.els[0].textContent === 'ओवरव्यू');
+
+  const themed = makeApp(false, 'hi');
+  themed.api.initLanguage();
+  check('theme button label follows the language', themed.themeBtn.textContent === 'डार्क थीम', themed.themeBtn.textContent);
+}
+
 // 4. Manifest is valid JSON and every icon it lists exists with the right size.
 {
   const manifest = JSON.parse(read('manifest.json'));
