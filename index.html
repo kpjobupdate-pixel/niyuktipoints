@@ -18,6 +18,9 @@
 
   <!-- Crisp Vector Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='6' fill='%230f4c81'/%3E%3Cpath d='M9 26V10h4.5l7.5 10.5V10h4v16h-4.5L13 15.5V26H9z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1E40AF" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
   <!-- Editorial Engineering Typography: one clean font pair -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2971,6 +2974,14 @@
         switchWorkspace(initialHash, true);
       }
     });
+  </script>
+  <script>
+    // Registers sw.js so the app shell can be installed and opened offline (see sw.js for what is cached).
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
