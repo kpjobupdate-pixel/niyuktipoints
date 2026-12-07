@@ -303,6 +303,21 @@ const check = (name, ok, detail) => {
   check('theme button label follows the language', themed.themeBtn.textContent === 'डार्क थीम', themed.themeBtn.textContent);
 }
 
+// 8. Admin panels are collapsible: each one is a <details> whose first child is a <summary>,
+//    and every admin section opens and closes.
+{
+  const html = read('index.html');
+  const start = html.indexOf('<section id="view-admin"');
+  const end = html.indexOf('</section>', start);
+  const admin = html.slice(start, end);
+  const opens = (admin.match(/<details\b[^>]*class="[^"]*admin-section[^"]*"[^>]*>/g) || []).length;
+  const closes = (admin.match(/<\/details>/g) || []).length;
+  const withSummary = (admin.match(/<details\b[^>]*class="[^"]*admin-section[^"]*"[^>]*>\s*<summary>/g) || []).length;
+  check(`admin panels are collapsible (${opens} sections)`, opens === 9 && closes === opens && withSummary === opens, { opens, closes, withSummary });
+  check('admin sections start closed', !/<details\b[^>]*admin-section[^>]*\bopen\b/.test(admin));
+  check('Open all and Close all helpers exist', html.includes('function setAdminSections(open)') && html.includes('onclick="setAdminSections(true)"') && html.includes('onclick="setAdminSections(false)"'));
+}
+
 // 4. Manifest is valid JSON and every icon it lists exists with the right size.
 {
   const manifest = JSON.parse(read('manifest.json'));
