@@ -313,8 +313,8 @@ const check = (name, ok, detail) => {
   const opens = (admin.match(/<details\b[^>]*class="[^"]*admin-section[^"]*"[^>]*>/g) || []).length;
   const closes = (admin.match(/<\/details>/g) || []).length;
   const withSummary = (admin.match(/<details\b[^>]*class="[^"]*admin-section[^"]*"[^>]*>\s*<summary>/g) || []).length;
-  check(`admin panels are collapsible (${opens} sections)`, opens === 9 && closes === opens && withSummary === opens, { opens, closes, withSummary });
-  check('admin sections start closed', !/<details\b[^>]*admin-section[^>]*\bopen\b/.test(admin));
+  check(`admin panels are collapsible (${opens} sections)`, opens === 10 && closes === opens && withSummary === opens, { opens, closes, withSummary });
+  check('admin sections start closed', !/<details\b[^>]*\sopen(?=[\s>])/.test(admin));
   check('Open all and Close all helpers exist', html.includes('function setAdminSections(open)') && html.includes('onclick="setAdminSections(true)"') && html.includes('onclick="setAdminSections(false)"'));
 }
 
@@ -325,6 +325,53 @@ const check = (name, ok, detail) => {
   check('manifest start_url is "/"', manifest.start_url === '/', manifest.start_url);
   const iconsOk = (manifest.icons || []).every((icon) => fs.existsSync(path.join(root, icon.src)));
   check('every manifest icon file exists', iconsOk && manifest.icons.length >= 3);
+}
+
+// 9. Helpers, copy, SEO assets and security settings from the security and UI pass.
+{
+  const html = read('index.html');
+  const extract = (name) => {
+    const start = html.indexOf(`function ${name}(`);
+    if (start < 0) return null;
+    const open = html.indexOf('{', start);
+    let depth = 0;
+    for (let i = open; i < html.length; i += 1) {
+      if (html[i] === '{') depth += 1;
+      if (html[i] === '}') {
+        depth -= 1;
+        if (depth === 0) return html.slice(start, i + 1);
+      }
+    }
+    return null;
+  };
+  const sandbox = { URLSearchParams };
+  vm.runInNewContext([extract('parseUtm'), extract('matchesSiteSearch'), extract('csvCell')].join('\n'), sandbox);
+  const u = sandbox.parseUtm('?utm_source=WhatsApp&utm_medium=Social&utm_campaign=  jan  ');
+  check('parseUtm reads source, medium and a trimmed campaign', Boolean(u) && u.source === 'WhatsApp' && u.medium === 'Social' && u.campaign === 'jan', u);
+  check('parseUtm returns null without a source', sandbox.parseUtm('?utm_medium=x') === null);
+  check('parseUtm caps the source at 60 characters', sandbox.parseUtm('?utm_source=' + 'a'.repeat(100)).source.length === 60);
+  check('site search needs every word to match', sandbox.matchesSiteSearch(['Electrical Machines', 'Semester 3'], 'machines electrical') === true && sandbox.matchesSiteSearch(['Electrical Machines'], 'machines civil') === false);
+  check('site search ignores an empty query', sandbox.matchesSiteSearch(['anything'], '   ') === false);
+  check('CSV prefixes a plain formula', sandbox.csvCell('=1+1').startsWith('"\'='));
+  check('CSV prefixes a formula after a leading space', sandbox.csvCell(' =1').startsWith('"\'') , sandbox.csvCell(' =1'));
+  check('CSV leaves a normal cell alone', sandbox.csvCell('plain text') === '"plain text"');
+  check('search dialog Close button closes the dialog', /<button type="button"[^>]*onclick="document\.getElementById\('site-search-dialog'\)\.close\(\)"[^>]*>Close<\/button>/.test(html));
+  check('search form cancels submit so Enter does not close the dialog', html.includes('<form method="dialog" class="site-dialog-inner" onsubmit="event.preventDefault()">'));
+  check('avatar initials use a real whitespace regex', html.includes("split(/\\s+/).slice(0, 2)"));
+  const png = fs.readFileSync(path.join(root, 'social-preview.png'));
+  check('social preview is 1200 x 630', png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 630);
+  check('favicon.svg and favicon.ico exist', fs.existsSync(path.join(root, 'favicon.svg')) && fs.existsSync(path.join(root, 'favicon.ico')));
+  const title = html.match(/<title>([^<]*)<\/title>/);
+  check('page title has no em dash', Boolean(title) && !title[1].includes('—'), title && title[1]);
+  const footer = html.slice(html.indexOf('<footer>'), html.indexOf('</footer>'));
+  check('footer shows the copyright year', footer.includes('&copy; 2026 NiyuktiPoints'));
+  check('footer has no em dash', !footer.includes('—'));
+  const notFound = read('404.html');
+  check('404 page has no em dash and uses the favicon', !notFound.includes('—') && notFound.includes('href="/favicon.svg"'));
+  const csp = JSON.parse(read('vercel.json')).headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
+  check('CSP blocks plugins, base-tag changes, form redirects and framing', ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"].every((d) => csp.includes(d)));
+  check('.vercelignore keeps supabase, tests and CI out of the deployment', /^supabase\/$/m.test(read('.vercelignore')) && /^tests\/$/m.test(read('.vercelignore')) && /^\.github\/$/m.test(read('.vercelignore')));
+  check('no plain http:// requests in index.html', !/(src|href)="http:\/\//.test(html));
 }
 
 // The service worker block is async. If it never finishes, fail after 10 seconds

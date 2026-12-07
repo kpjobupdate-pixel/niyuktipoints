@@ -1,0 +1,5 @@
+# Not part of the public site. Only the app itself should be served.
+supabase/
+tests/
+.github/
+.git/

@@ -3,21 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NiyuktiPoints — BTEUP Diploma Engineering & JE Preparation Portal</title>
-  <meta name="description" content="Official academic resource portal for UP Polytechnic (BTEUP) syllabus PDFs, semester notes, CBT mock tests, and Junior Engineer (SSC JE, UPPCL JE, RRB JE) updates." />
+  <title>NiyuktiPoints | BTEUP Diploma and JE Exam Preparation</title>
+  <meta name="description" content="Study portal for UP Polytechnic (BTEUP) diploma students: syllabus PDFs, semester notes, previous year papers and CBT mock tests for Junior Engineer exams." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://niyuktipoints.vercel.app/" />
 
   <!-- Open Graph / Social Preview -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="NiyuktiPoints — BTEUP Diploma & JE Engineering Portal" />
-  <meta property="og:description" content="Access verified BTEUP study notes, previous year papers, live CBT mock tests, and technical recruitment alerts." />
+  <meta property="og:title" content="NiyuktiPoints | BTEUP Diploma and JE Exam Preparation" />
+  <meta property="og:description" content="BTEUP diploma study notes, previous year papers and CBT mock tests for JE exam candidates." />
   <meta property="og:url" content="https://niyuktipoints.vercel.app/" />
-  <meta property="og:image" content="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80" />
+  <meta property="og:image" content="https://niyuktipoints.vercel.app/social-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="NiyuktiPoints: BTEUP diploma notes, previous year papers and CBT mock tests" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://niyuktipoints.vercel.app/social-preview.png" />
 
-  <!-- Crisp Vector Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='6' fill='%230f4c81'/%3E%3Cpath d='M9 26V10h4.5l7.5 10.5V10h4v16h-4.5L13 15.5V26H9z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <!-- Favicon: SVG for modern browsers, ICO fallback -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1E40AF" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -656,9 +661,81 @@
     details.admin-section > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
     .admin-tools { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin: 12px 0 14px; }
     .admin-tools p { margin: 0; }
+
+    /* ---- Site chrome: skip link, progress, back to top, menus, dialogs, states ---- */
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .skip-link { position: absolute; left: 12px; top: -60px; z-index: 300; background: var(--brand); color: #ffffff; padding: 8px 14px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.875rem; }
+    [data-theme="dark"] .skip-link { color: #0b1120; }
+    .skip-link:focus { top: 10px; text-decoration: none; }
+    #scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--brand); transform: scaleX(0); transform-origin: 0 50%; z-index: 200; pointer-events: none; }
+    .back-to-top, .float-contact { position: fixed; right: 16px; z-index: 85; }
+    .back-to-top { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-card); cursor: pointer; }
+    .back-to-top[hidden] { display: none; }
+    .back-to-top svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .float-contact { display: inline-flex; align-items: center; gap: 8px; background: var(--brand); color: #ffffff; padding: 10px 14px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.85rem; box-shadow: var(--shadow-elevated); }
+    .float-contact:hover { background-color: var(--brand-hover); text-decoration: none; }
+    [data-theme="dark"] .float-contact { color: #0b1120; }
+    .float-contact svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .mobile-menu-btn { display: none; }
+    .mobile-menu { position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-surface); border-bottom: 1px solid var(--border-strong); box-shadow: var(--shadow-elevated); padding: 6px 20px 14px; display: flex; flex-direction: column; z-index: 70; }
+    .mobile-menu[hidden] { display: none; }
+    .mobile-menu button, .mobile-menu a { text-align: left; background: none; border: none; border-bottom: 1px solid var(--border-subtle); font-family: inherit; font-size: 0.95rem; font-weight: 600; color: var(--text-primary); padding: 13px 4px; min-height: 44px; cursor: pointer; text-decoration: none; }
+    .site-dialog { width: min(560px, calc(100% - 32px)); max-height: 80vh; margin: auto; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-elevated); }
+    .site-dialog::backdrop { background: rgba(2, 6, 23, 0.6); }
+    .site-dialog-inner { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .site-dialog-inner h2 { font-size: 1.15rem; }
+    .site-dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .site-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .site-search-results { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
+    .site-search-item { width: 100%; text-align: left; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px 12px; cursor: pointer; color: var(--text-primary); font-family: inherit; display: flex; flex-direction: column; gap: 2px; }
+    .site-search-item span { font-size: 0.8rem; color: var(--text-muted); }
+    .site-search-item:hover { border-color: var(--brand); }
+    .skeleton { background: var(--bg-subtle); border-radius: var(--radius-sm); position: relative; overflow: hidden; }
+    .skeleton::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--bg-surface), transparent); opacity: 0.5; transform: translateX(-100%); animation: np-shimmer 1.6s ease-in-out infinite; }
+    @keyframes np-shimmer { to { transform: translateX(100%); } }
+    .form-status { margin-top: 10px; font-size: 0.88rem; font-weight: 600; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid; }
+    .form-status.ok { background: var(--accent-green-bg); color: var(--accent-green); border-color: var(--accent-green); }
+    .form-status.error { background: var(--accent-red-bg); color: var(--accent-red); border-color: var(--accent-red); }
+    .form-status[hidden] { display: none; }
+    .resource-card, .notice-item, .site-search-item { transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s; }
+    .resource-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-elevated); }
+    .notice-item:hover { border-left-color: var(--brand-hover); background-color: var(--bg-subtle); }
+    .faq details { border-bottom: 1px solid var(--border-subtle); padding: 14px 0; }
+    .faq details:last-child { border-bottom: none; }
+    .faq summary { cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: '+'; color: var(--text-muted); font-size: 1.2rem; line-height: 1; }
+    .faq details[open] summary::after { content: '\2212'; }
+    .faq p { margin-top: 8px; color: var(--text-secondary); font-size: 0.92rem; }
+    .campaign-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.85rem; word-break: break-all; }
+    .footer-grid { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-copy { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle); font-size: 0.8rem; }
+    @media (max-width: 980px) {
+      .float-contact { bottom: 84px; }
+      .back-to-top { bottom: 140px; }
+    }
+    @media (min-width: 981px) {
+      .float-contact { bottom: 24px; }
+      .back-to-top { bottom: 80px; }
+    }
+    @media (max-width: 980px) {
+      .nav-bar { height: auto; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; row-gap: 10px; }
+      .header-controls { flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: 100%; }
+      .mobile-menu-btn { display: inline-flex; }
+    }
+    @media (max-width: 480px) {
+      .brand-subtitle { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#workspace-start">Skip to content</a>
+  <div id="scroll-progress" aria-hidden="true"></div>
 
   <!-- Top Telemetry & Verified Study Timer Strip -->
   <div class="telemetry-bar">
@@ -713,6 +790,8 @@
       </nav>
 
       <div class="header-controls">
+        <button type="button" class="btn btn-outline btn-sm" id="site-search-btn" aria-haspopup="dialog" onclick="openSiteSearch()">Search</button>
+        <button type="button" class="btn btn-outline btn-sm mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-menu" onclick="toggleMobileMenu()">Menu</button>
         <button type="button" class="btn btn-outline btn-sm" id="lang-toggle-btn" onclick="toggleLanguage()" lang="hi">हिन्दी</button>
         <button type="button" class="btn btn-outline btn-sm" id="theme-toggle-btn" onclick="toggleColorTheme()">Dark Theme</button>
 
@@ -736,13 +815,58 @@
         </div>
       </div>
     </div>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Site menu" hidden>
+      <button type="button" data-i18n="Overview" onclick="switchWorkspace('overview')">Overview</button>
+      <button type="button" data-i18n="Study Library" onclick="switchWorkspace('library')">Study Library</button>
+      <button type="button" data-i18n="CBT Mock Tests" onclick="switchWorkspace('cbt')">CBT Mock Tests</button>
+      <button type="button" data-i18n="Doubts &amp; Q&amp;A" onclick="switchWorkspace('community')">Doubts & Q&A</button>
+      <button type="button" data-i18n="My Study Hub" onclick="switchWorkspace('hub')">My Study Hub</button>
+      <button type="button" onclick="switchWorkspace('privacy')">Privacy Policy</button>
+      <button type="button" onclick="switchWorkspace('terms')">Terms and Conditions</button>
+      <a href="mailto:princeji9305@gmail.com">Email the team</a>
+    </nav>
   </header>
+
+  <!-- Search dialog -->
+  <dialog id="site-search-dialog" class="site-dialog" aria-labelledby="site-search-title">
+    <form method="dialog" class="site-dialog-inner" onsubmit="event.preventDefault()">
+      <div class="site-dialog-head">
+        <h2 id="site-search-title">Search</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('site-search-dialog').close()">Close</button>
+      </div>
+      <label for="site-search-input" class="sr-only">Search pages, notes and notices</label>
+      <input type="search" id="site-search-input" class="input" placeholder="Search pages, notes and notices" autocomplete="off" oninput="runSiteSearch()" />
+      <ul id="site-search-results" class="site-search-results" aria-live="polite"></ul>
+    </form>
+  </dialog>
+
+  <!-- Confirmation dialog (replaces the browser confirm box) -->
+  <dialog id="confirm-dialog" class="site-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <form method="dialog" class="site-dialog-inner">
+      <h2 id="confirm-title">Please confirm</h2>
+      <p id="confirm-message"></p>
+      <div class="site-dialog-actions">
+        <button type="submit" class="btn btn-outline" value="cancel">Cancel</button>
+        <button type="submit" class="btn btn-danger" id="confirm-ok-btn" value="confirm">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Floating contact and back to top -->
+  <a class="float-contact" href="mailto:princeji9305@gmail.com" aria-label="Email the NiyuktiPoints team">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+    Contact
+  </a>
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" hidden onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+  </button>
 
   <div id="toast-container" aria-live="polite"></div>
 
   <!-- =====================================================================
        WORKSPACE 1: OVERVIEW (Hero + Engineering Departments + Real DB Feeds)
        ===================================================================== -->
+  <div id="workspace-start" tabindex="-1"></div>
   <main id="view-overview" class="workspace-view active">
     <div class="container">
       
@@ -750,21 +874,20 @@
       <section class="hero-card">
         <div>
           <span class="eyebrow-tag">BTEUP • UPPCL JE • SSC JE • RRB JE</span>
-          <h1>Structured Engineering Notes, Syllabus PDFs & Technical Recruitment</h1>
-          <p>Built for Polytechnic Diploma students across Electrical, Mechanical, Civil, and Computer Science departments. Access verified semester study material, solve timed CBT practice sets, and track official BTEUP notifications.</p>
+          <h1>BTEUP Diploma Notes, Previous Year Papers and CBT Mock Tests</h1>
+          <p>Built for Polytechnic Diploma students across Electrical, Mechanical, Civil, and Computer Science departments. Download semester notes, solve timed CBT practice sets, and follow notices added by the Administrator.</p>
           
           <!-- One Clear Primary Call to Action -->
           <div class="cta-row">
             <button type="button" class="btn btn-primary" onclick="switchWorkspace('library')">Browse Study Library</button>
-            <button type="button" class="btn btn-outline" onclick="switchWorkspace('cbt')">Attempt CBT Mock Test</button>
           </div>
         </div>
 
         <div class="hero-photo-frame">
           <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80" alt="Electrical Engineering Laboratory Instrumentation and Circuit Testing" fetchpriority="high" />
           <div class="photo-caption">
-            <strong style="display:block; font-size:0.95rem;">Polytechnic & Junior Engineer Standard</strong>
-            <span>Verified notes for Machines, Power Systems, Switchgear, Surveying, Mechanics & CS.</span>
+            <strong style="display:block; font-size:0.95rem;">Diploma and Junior Engineer exam prep</strong>
+            <span>Notes for Machines, Power Systems, Switchgear, Surveying, Mechanics and CS.</span>
           </div>
         </div>
       </section>
@@ -782,7 +905,7 @@
           <article class="dept-card" onclick="openDepartmentLibrary('Electrical Engineering')">
             <div class="dept-img">
               <img src="https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=600&q=80" alt="Electrical Engineering Substation and Control Gear" loading="lazy" />
-              <span class="dept-code">EE • 328</span>
+              <span class="dept-code">EE</span>
             </div>
             <div class="dept-body">
               <h3>Electrical Engineering</h3>
@@ -793,7 +916,7 @@
           <article class="dept-card" onclick="openDepartmentLibrary('Mechanical Engineering')">
             <div class="dept-img">
               <img src="https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&w=600&q=80" alt="Mechanical Engineering Precision Machining" loading="lazy" />
-              <span class="dept-code">ME • CORE</span>
+              <span class="dept-code">ME</span>
             </div>
             <div class="dept-body">
               <h3>Mechanical Engineering</h3>
@@ -804,7 +927,7 @@
           <article class="dept-card" onclick="openDepartmentLibrary('Civil Engineering')">
             <div class="dept-img">
               <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=600&q=80" alt="Civil Engineering Structural Design and Surveying" loading="lazy" />
-              <span class="dept-code">CE • INFRA</span>
+              <span class="dept-code">CE</span>
             </div>
             <div class="dept-body">
               <h3>Civil Engineering</h3>
@@ -830,12 +953,12 @@
         <div class="panel">
           <div class="section-head" style="margin-bottom:14px;">
             <div>
-              <h2 style="font-size:1.2rem;" data-i18n="Official Notice Board">Official Notice Board</h2>
-              <p>Live circulars, exam schedules & recruitment updates from database</p>
+              <h2 style="font-size:1.2rem;" data-i18n="Notice Board">Notice Board</h2>
+              <p>Circulars, exam schedules and recruitment updates added by the Administrator</p>
             </div>
           </div>
           <ul class="notice-list" id="overview-notices-list">
-            <li class="empty-state">Loading official notices from database...</li>
+            <li class="empty-state">Loading notices...</li>
           </ul>
         </div>
 
@@ -843,7 +966,7 @@
           <div class="section-head" style="margin-bottom:14px;">
             <div>
               <h2 style="font-size:1.2rem;" data-i18n="Polytechnic Hall of Fame">Polytechnic Hall of Fame</h2>
-              <p>Verified merit holders & competitive exam qualifiers</p>
+              <p>Merit holders and exam qualifiers added by the Administrator</p>
             </div>
           </div>
           <div id="overview-toppers-list" style="display:flex; flex-direction:column; gap:10px;">
@@ -852,6 +975,31 @@
         </div>
       </div>
 
+      <section class="faq" aria-labelledby="faq-title" style="margin-top:36px;">
+        <h2 id="faq-title" style="margin-bottom:14px;">Frequently asked questions</h2>
+        <div class="panel">
+          <details>
+            <summary>Do I need a password?</summary>
+            <p>No. You sign in with your Google account. NiyuktiPoints never sees or stores your Google password.</p>
+          </details>
+          <details>
+            <summary>How do I earn coins?</summary>
+            <p>You earn coins from CBT mock tests, from study notes approved by the Administrator, when your answer is chosen as the solution to a doubt, and from the daily login reward.</p>
+          </details>
+          <details>
+            <summary>How do I submit study notes?</summary>
+            <p>Sign in, then use the form at the bottom of the Study Library. Paste a direct https link to your PDF or Drive file. The Administrator reviews each submission, and reward coins are added after approval.</p>
+          </details>
+          <details>
+            <summary>Can I install the app on my phone?</summary>
+            <p>Yes. In Chrome or Safari, open the browser menu and choose "Add to Home Screen" or "Install app". The app opens without a connection, but study PDFs and live data need a network connection.</p>
+          </details>
+          <details>
+            <summary>How do I contact the team?</summary>
+            <p>Email <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>, or join the <a href="https://t.me/KP_CA" target="_blank" rel="noopener noreferrer">Telegram community</a>.</p>
+          </details>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -863,7 +1011,7 @@
       <div class="section-head">
         <div>
           <h2 data-i18n="Diploma Study Material &amp; PYQ Library">Diploma Study Material & PYQ Library</h2>
-          <p>Filter verified notes, syllabus copies, and solved papers by branch and semester</p>
+          <p>Filter notes, syllabus copies and solved papers by branch and semester</p>
         </div>
       </div>
 
@@ -903,6 +1051,7 @@
           <input type="url" id="sub-res-url" class="input" required placeholder="Direct PDF / Drive URL (https://...)" />
           <button type="submit" class="btn btn-primary" id="sub-res-btn">Submit to Admin</button>
         </form>
+        <p id="sub-res-status" class="form-status" role="status" aria-live="polite" hidden></p>
       </div>
     </div>
   </section>
@@ -989,6 +1138,7 @@
               </div>
               <button type="submit" class="btn btn-primary" id="doubt-post-btn" style="width:100%;">Post Academic Doubt</button>
             </form>
+            <p id="doubt-status" class="form-status" role="status" aria-live="polite" hidden></p>
           </div>
           <div id="academic-doubts-list" style="display:flex; flex-direction:column; gap:10px; max-height:460px; overflow-y:auto;"></div>
         </div>
@@ -1018,9 +1168,9 @@
 
         <form onsubmit="handlePostReview(event)" class="grid-3" style="margin-bottom:20px;" autocomplete="off">
           <select id="review-rating-select" required>
-            <option value="5">5 / 5 Stars — Excellent</option>
-            <option value="4">4 / 5 Stars — Very Good</option>
-            <option value="3">3 / 5 Stars — Good</option>
+            <option value="5">5 / 5 stars: Excellent</option>
+            <option value="4">4 / 5 stars: Very good</option>
+            <option value="3">3 / 5 stars: Good</option>
           </select>
           <input type="text" id="review-text-input" class="input" required maxlength="220" placeholder="Share your experience with NiyuktiPoints..." />
           <button type="submit" class="btn btn-primary" id="review-submit-btn">Submit Review</button>
@@ -1296,7 +1446,7 @@
               <input type="text" id="adm-not-title" class="input" required placeholder="e.g., BTEUP Examination Form Schedule Released" />
             </div>
             <div class="field-group">
-              <label>Reference / Official PDF Link (Optional)</label>
+              <label>Reference PDF link (optional)</label>
               <input type="url" id="adm-not-link" class="input" placeholder="https://..." />
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Publish Notice</button>
@@ -1352,6 +1502,12 @@
         </div>
       </details>
 
+      <!-- 10. Campaign links (UTM). Administrator-only rows; loads when opened. -->
+      <details class="panel admin-section" ontoggle="if (this.open) loadCampaignSummary()">
+        <summary><h3>10. Campaign Links (UTM, last 30 days)</h3></summary><div class="admin-tools"><p>Visits that came from links with utm_source, utm_medium and utm_campaign. Counts only; visitor IDs are not shown.</p></div>
+        <div id="campaign-summary" style="display:flex; flex-direction:column; gap:8px;"><p class="empty-state">Opening this section loads the counts.</p></div>
+      </details>
+
     </div>
 
       <div id="admin-edit-overlay" class="admin-edit-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="admin-edit-title" onclick="if(event.target===this) closeAdminEdit()">
@@ -1380,6 +1536,7 @@
           <li><strong>Study activity:</strong> total study time (sent to our server in short batches), mock test attempts with your score, and the coins each attempt earned.</li>
           <li><strong>Contributions:</strong> study material links and notes you submit, badge claims, doubts and answers you post, and reviews you write.</li>
           <li><strong>Notifications:</strong> in-app alerts, for example when someone answers your doubt or your answer is marked as the solution.</li>
+          <li><strong>Campaign links:</strong> when you open the site from a link that carries utm_source, utm_medium or utm_campaign, we record those three values once per browser session. We also record your user ID if you are signed in. Administrators can see counts by these values. We do not use them to identify you otherwise.</li>
           <li><strong>Administrator records:</strong> when an administrator changes coins, admin status, bans, study time, a submission's status or site content, we log who made the change, what changed, and when. Only administrators can read this log.</li>
         </ul>
 
@@ -1498,18 +1655,21 @@
 
   <!-- Footer -->
   <footer>
-    <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+    <div class="container footer-grid">
       <div>
-        <strong style="color:var(--text-primary);">NiyuktiPoints Engineering Portal</strong> — Verified BTEUP & Technical Recruitment Platform.
+        <strong style="color:var(--text-primary);">NiyuktiPoints</strong><br />
+        Study portal for BTEUP diploma and Junior Engineer exam candidates.<br />
+        <a href="mailto:princeji9305@gmail.com">princeji9305@gmail.com</a>
       </div>
-      <div style="display:flex; gap:16px; flex-wrap:wrap;">
+      <nav class="footer-links" aria-label="Footer">
         <a href="#privacy" onclick="switchWorkspace('privacy'); return false;">Privacy Policy</a>
-        <a href="#terms" onclick="switchWorkspace('terms'); return false;">Terms & Conditions</a>
-        <a href="/sitemap.xml">XML Sitemap</a>
-        <a href="/llms.txt">LLMs Context</a>
-        <a href="https://t.me/KP_CA" target="_blank" rel="noopener noreferrer">Official Telegram</a>
-      </div>
+        <a href="#terms" onclick="switchWorkspace('terms'); return false;">Terms and Conditions</a>
+        <a href="https://t.me/KP_CA" target="_blank" rel="noopener noreferrer">Telegram community</a>
+        <a href="/sitemap.xml">Sitemap</a>
+        <a href="/llms.txt">Site summary (llms.txt)</a>
+      </nav>
     </div>
+    <div class="container footer-copy">&copy; 2026 NiyuktiPoints. All rights reserved. Last updated December 7, 2026.</div>
   </footer>
 
   <!-- =====================================================================
@@ -1594,7 +1754,7 @@
 
     // 2. WORKSPACE ROUTING & DYNAMIC TITLES
     const VIEW_TITLES = {
-      overview: 'NiyuktiPoints — BTEUP Diploma Engineering & JE Preparation Portal',
+      overview: 'NiyuktiPoints | BTEUP Diploma and JE Exam Preparation',
       library: 'Study Library & PYQs | NiyuktiPoints',
       cbt: 'Technical CBT Mock Tests | NiyuktiPoints',
       community: 'Academic Doubts & Reviews | NiyuktiPoints',
@@ -1603,6 +1763,292 @@
       privacy: 'Privacy Policy | NiyuktiPoints',
       terms: 'Terms and Conditions | NiyuktiPoints'
     };
+
+    // 1b. PAGE CHROME: descriptions, loading and error states, forms, dialogs, search, copy, analytics
+    const VIEW_DESCRIPTIONS = {
+      overview: 'Study notes, previous year papers, CBT mock tests and notices for BTEUP diploma students and Junior Engineer exam candidates.',
+      library: 'Browse BTEUP diploma semester notes, syllabus PDFs and previous year papers by branch and semester.',
+      cbt: 'Timed CBT mock tests with instant scoring for diploma semester exams and Junior Engineer practice.',
+      community: 'Post academic doubts, answer other students and see marked solutions on NiyuktiPoints.',
+      hub: 'Your study time, coins, mock test history and notifications on NiyuktiPoints.',
+      admin: 'Administrator tools for NiyuktiPoints.',
+      privacy: 'How NiyuktiPoints collects, uses, stores and deletes student data.',
+      terms: 'Terms and conditions for using the NiyuktiPoints study portal.'
+    };
+
+    function setMetaDescription(viewKey) {
+      const meta = document.querySelector('meta[name="description"]');
+      if (meta && VIEW_DESCRIPTIONS[viewKey]) meta.setAttribute('content', VIEW_DESCRIPTIONS[viewKey]);
+    }
+
+    function skeletonBlocks(count, height, tag = 'div') {
+      return Array.from({ length: count }, () => `<${tag} class="skeleton" style="height:${height}px;" aria-hidden="true"></${tag}>`).join('');
+    }
+
+    function setLoadingState() {
+      [
+        ['overview-notices-list', 3, 56, 'li'],
+        ['overview-toppers-list', 3, 64, 'div'],
+        ['library-resources-grid', 3, 220, 'div'],
+        ['academic-doubts-list', 3, 72, 'div']
+      ].forEach(([id, count, height, tag]) => {
+        const box = document.getElementById(id);
+        if (!box) return;
+        box.setAttribute('aria-busy', 'true');
+        box.innerHTML = skeletonBlocks(count, height, tag);
+      });
+    }
+
+    function showLoadError(boxId, message) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      const note = `<div class="form-status error" role="alert">${esc(message)}</div>`;
+      box.innerHTML = box.tagName === 'UL' ? `<li>${note}</li>` : note;
+      box.removeAttribute('aria-busy');
+    }
+
+    // Shows a success or error message under a form. type is 'ok' or 'error'.
+    function formStatus(id, type, message) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'form-status ' + (type === 'ok' ? 'ok' : 'error');
+      el.textContent = message;
+      el.hidden = false;
+    }
+
+    // Resolves true only when the user presses the confirm button in the dialog.
+    function askConfirm(message, okLabel = 'Confirm') {
+      const dialog = document.getElementById('confirm-dialog');
+      if (!dialog || typeof dialog.showModal !== 'function') return Promise.resolve(window.confirm(message));
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-ok-btn').textContent = okLabel;
+      return new Promise((resolve) => {
+        const finish = () => {
+          dialog.removeEventListener('close', finish);
+          resolve(dialog.returnValue === 'confirm');
+        };
+        dialog.addEventListener('close', finish);
+        dialog.returnValue = '';
+        dialog.showModal();
+      });
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (err) {
+        // Fall through to the copy command below.
+      }
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      area.remove();
+      return ok;
+    }
+
+    // Reads utm_source, utm_medium and utm_campaign. Returns null when there is no source.
+    function parseUtm(search) {
+      const params = new URLSearchParams(search || '');
+      const source = (params.get('utm_source') || '').trim();
+      if (!source) return null;
+      const medium = (params.get('utm_medium') || '').trim();
+      const campaign = (params.get('utm_campaign') || '').trim();
+      return {
+        source: source.slice(0, 60),
+        medium: medium ? medium.slice(0, 60) : null,
+        campaign: campaign ? campaign.slice(0, 100) : null
+      };
+    }
+
+    // Sends one campaign visit per browser session. Called after the sign-in session is restored.
+    function captureCampaignVisit() {
+      if (!sb) return;
+      const utm = parseUtm(window.location.search);
+      if (!utm) return;
+      try {
+        if (sessionStorage.getItem('np_utm_sent')) return;
+        sessionStorage.setItem('np_utm_sent', '1');
+      } catch (err) {
+        // Storage is blocked, so the visit is sent once per page load instead.
+      }
+      sb.rpc('log_campaign_visit', { p_source: utm.source, p_medium: utm.medium, p_campaign: utm.campaign }).then(() => {}, () => {});
+    }
+
+    const SITE_SEARCH_PAGES = [
+      { title: 'Overview', view: 'overview', words: 'home notices hall of fame departments' },
+      { title: 'Study Library', view: 'library', words: 'notes pyq previous year papers syllabus semester' },
+      { title: 'CBT Mock Tests', view: 'cbt', words: 'mock test practice questions cbt' },
+      { title: 'Doubts and Q&A', view: 'community', words: 'doubts questions answers ask' },
+      { title: 'My Study Hub', view: 'hub', words: 'profile coins study time badge' },
+      { title: 'Privacy Policy', view: 'privacy', words: 'privacy data cookies' },
+      { title: 'Terms and Conditions', view: 'terms', words: 'terms rules conditions' }
+    ];
+    let siteSearchCurrent = [];
+
+    // True when every word of the query appears in one of the fields.
+    function matchesSiteSearch(fields, query) {
+      const terms = String(query || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+      if (!terms.length) return false;
+      const text = fields.map((field) => String(field || '')).join(' ').toLowerCase();
+      return terms.every((term) => text.includes(term));
+    }
+
+    function buildSiteSearchItems() {
+      const items = SITE_SEARCH_PAGES.map((page) => ({
+        title: page.title,
+        meta: 'Page',
+        fields: [page.title, page.words],
+        action: () => switchWorkspace(page.view)
+      }));
+      dbResources.forEach((r) => items.push({
+        title: r.title || 'Study material',
+        meta: ['Study material', r.branch, r.semester].filter(Boolean).join(' / '),
+        fields: [r.title, r.branch, r.semester],
+        action: () => {
+          switchWorkspace('library');
+          document.getElementById('lib-search-input').value = r.title || '';
+          renderResourcesGrid();
+        }
+      }));
+      dbNotices.forEach((n) => items.push({
+        title: n.title || n.content || 'Notice',
+        meta: 'Notice',
+        fields: [n.title, n.content, n.category],
+        action: () => {
+          switchWorkspace('overview');
+          const list = document.getElementById('overview-notices-list');
+          if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }));
+      return items;
+    }
+
+    function runSiteSearch() {
+      const input = document.getElementById('site-search-input');
+      const results = document.getElementById('site-search-results');
+      if (!input || !results) return;
+      const query = input.value;
+      if (!query.trim()) {
+        siteSearchCurrent = [];
+        results.innerHTML = '';
+        return;
+      }
+      siteSearchCurrent = buildSiteSearchItems().filter((item) => matchesSiteSearch(item.fields, query)).slice(0, 20);
+      results.innerHTML = siteSearchCurrent.length
+        ? siteSearchCurrent.map((item, index) => `<li><button type="button" class="site-search-item" data-index="${index}"><strong>${esc(item.title)}</strong><span>${esc(item.meta)}</span></button></li>`).join('')
+        : '<li class="empty-state">Nothing matches that search.</li>';
+    }
+
+    function openSiteSearch() {
+      const dialog = document.getElementById('site-search-dialog');
+      if (!dialog || typeof dialog.showModal !== 'function') {
+        notify('Search needs a newer browser.');
+        return;
+      }
+      const input = document.getElementById('site-search-input');
+      input.value = '';
+      runSiteSearch();
+      dialog.showModal();
+      input.focus();
+    }
+
+    function toggleMobileMenu(force) {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      if (!menu || !btn) return;
+      const open = typeof force === 'boolean' ? force : menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    }
+
+    function updateScrollChrome() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      const bar = document.getElementById('scroll-progress');
+      const top = document.getElementById('back-to-top');
+      if (bar) bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+      if (top) top.hidden = window.scrollY < 600;
+    }
+
+    function initPageChrome() {
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { updateScrollChrome(); ticking = false; });
+      }, { passive: true });
+      window.addEventListener('resize', updateScrollChrome);
+      updateScrollChrome();
+
+      document.addEventListener('click', async (event) => {
+        const copyBtn = event.target.closest('[data-copy]');
+        if (!copyBtn) return;
+        const ok = await copyText(copyBtn.getAttribute('data-copy'));
+        notify(ok ? 'Link copied.' : 'Could not copy the link. Select it and copy it by hand.');
+      });
+
+      const results = document.getElementById('site-search-results');
+      if (results) {
+        results.addEventListener('click', (event) => {
+          const btn = event.target.closest('.site-search-item');
+          if (!btn) return;
+          const item = siteSearchCurrent[Number(btn.getAttribute('data-index'))];
+          document.getElementById('site-search-dialog').close();
+          if (item) item.action();
+        });
+      }
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') toggleMobileMenu(false);
+      });
+    }
+
+    // Admin: campaign visits for the last 30 days, counted in the browser (only administrators can read the rows).
+    async function loadCampaignSummary() {
+      const box = document.getElementById('campaign-summary');
+      if (!box || !sb) return;
+      if (!isUserAdmin()) {
+        box.innerHTML = '<p class="empty-state">Administrator access is needed to view this.</p>';
+        return;
+      }
+      box.innerHTML = skeletonBlocks(2, 40);
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const rows = [];
+      for (let from = 0; from < 5000; from += 1000) {
+        const { data, error } = await sb.from('campaign_visits')
+          .select('utm_source,utm_medium,utm_campaign')
+          .gte('created_at', since)
+          .order('id', { ascending: false })
+          .range(from, from + 999);
+        if (error) {
+          box.innerHTML = `<div class="form-status error" role="alert">${esc('Campaign data could not be loaded. ' + error.message)}</div>`;
+          return;
+        }
+        rows.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      if (!rows.length) {
+        box.innerHTML = '<p class="empty-state">No campaign visits in the last 30 days.</p>';
+        return;
+      }
+      const counts = new Map();
+      rows.forEach((row) => {
+        const key = [row.utm_source, row.utm_medium || '(none)', row.utm_campaign || '(none)'].join(' / ');
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25);
+      box.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">${rows.length} visits in the last 30 days${rows.length >= 5000 ? ' (only the most recent 5,000 are counted)' : ''}. Source / medium / campaign:</p>`
+        + top.map(([key, n]) => `<div class="campaign-row"><span class="mono">${esc(key)}</span><strong>${n}</strong></div>`).join('');
+    }
 
     function switchWorkspace(viewKey, skipHistory = false) {
       if (viewKey === 'admin' && !isUserAdmin()) {
@@ -1619,6 +2065,8 @@
       });
 
       document.title = VIEW_TITLES[viewKey] || VIEW_TITLES.overview;
+      setMetaDescription(viewKey);
+      toggleMobileMenu(false);
       if (!skipHistory) {
         history.replaceState(null, '', '#' + viewKey);
       }
@@ -1665,7 +2113,7 @@
       'Reset': 'रीसेट',
       'Mark all read': 'सभी पढ़ा हुआ करें',
       'Engineering Departments': 'इंजीनियरिंग विभाग',
-      'Official Notice Board': 'आधिकारिक सूचना बोर्ड',
+      'Notice Board': 'सूचना बोर्ड',
       'Polytechnic Hall of Fame': 'पॉलिटेक्निक हॉल ऑफ़ फ़ेम',
       'Diploma Study Material & PYQ Library': 'डिप्लोमा अध्ययन सामग्री और पिछले वर्षों के प्रश्नपत्र',
       'Technical CBT Mock Test Arena': 'तकनीकी सीबीटी मॉक टेस्ट',
@@ -1980,8 +2428,8 @@
       if (!sb) return;
 
       // 1. Site Settings
-      const { data: settings } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
-      if (settings) {
+      const { data: settings, error: settingsError } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
+      if (!settingsError && settings) {
         portalRules = { ...portalRules, ...settings };
         document.getElementById('adm-set-hours').value = portalRules.study_hours_target;
         document.getElementById('adm-set-maxcoins').value = portalRules.max_coins;
@@ -1992,42 +2440,43 @@
       }
 
       // 2. Notices
-      const { data: notices } = await sb.from('notices').select('*').order('created_at', { ascending: false });
-      dbNotices = notices || [];
-      renderNoticesList();
+      const { data: notices, error: noticesError } = await sb.from('notices').select('*').order('created_at', { ascending: false });
+      if (noticesError) showLoadError('overview-notices-list', 'Notices could not be loaded. Refresh the page to try again.');
+      else { dbNotices = notices || []; renderNoticesList(); }
 
       // 3. Resources
-      const { data: resources } = await sb.from('resources').select('*').order('created_at', { ascending: false });
-      dbResources = resources || [];
-      renderResourcesGrid();
+      const { data: resources, error: resourcesError } = await sb.from('resources').select('*').order('created_at', { ascending: false });
+      if (resourcesError) showLoadError('library-resources-grid', 'Study materials could not be loaded. Refresh the page to try again.');
+      else { dbResources = resources || []; renderResourcesGrid(); }
 
       // 4. Mock Tests
-      const { data: mocks } = await sb.from('mock_tests').select('*').order('created_at', { ascending: false });
-      dbMocks = mocks || [];
-      renderMocksGrid();
+      const { data: mocks, error: mocksError } = await sb.from('mock_tests').select('*').order('created_at', { ascending: false });
+      if (mocksError) notify('Mock tests could not be loaded. Refresh the page to try again.');
+      else { dbMocks = mocks || []; renderMocksGrid(); }
 
       // 5. Toppers
-      const { data: toppers } = await sb.from('toppers').select('*').order('created_at', { ascending: false });
-      dbToppers = toppers || [];
-      renderToppersSection();
+      const { data: toppers, error: toppersError } = await sb.from('toppers').select('*').order('created_at', { ascending: false });
+      if (toppersError) showLoadError('overview-toppers-list', 'Hall of Fame could not be loaded. Refresh the page to try again.');
+      else { dbToppers = toppers || []; renderToppersSection(); }
 
       // 6. Doubts & Live Chat
-      const { data: doubts } = await sb.from('doubts').select('*').order('created_at', { ascending: false }).limit(200);
-      dbDoubts = doubts || [];
-      renderCommunityFeeds();
+      const { data: doubts, error: doubtsError } = await sb.from('doubts').select('*').order('created_at', { ascending: false }).limit(200);
+      if (doubtsError) showLoadError('academic-doubts-list', 'Doubts could not be loaded. Refresh the page to try again.');
+      else { dbDoubts = doubts || []; renderCommunityFeeds(); }
 
       // 7. Reviews
-      const { data: reviews } = await sb.from('reviews').select('*').order('created_at', { ascending: false }).limit(30);
-      dbReviews = reviews || [];
-      renderReviewsGrid();
+      const { data: reviews, error: reviewsError } = await sb.from('reviews').select('*').order('created_at', { ascending: false }).limit(30);
+      if (reviewsError) showLoadError('student-reviews-grid', 'Reviews could not be loaded. Refresh the page to try again.');
+      else { dbReviews = reviews || []; renderReviewsGrid(); }
 
+      document.querySelectorAll('[aria-busy="true"]').forEach((el) => el.removeAttribute('aria-busy'));
       renderSecretAchievementMount();
     }
 
     function renderNoticesList() {
       const box = document.getElementById('overview-notices-list');
       if (!dbNotices.length) {
-        box.innerHTML = `<li class="empty-state">No official notices published yet. Administrator can publish notices from Admin Studio.</li>`;
+        box.innerHTML = `<li class="empty-state">No notices published yet.</li>`;
         return;
       }
       const adminMode = isUserAdmin();
@@ -2039,7 +2488,7 @@
             <div>
               <span class="notice-date">${esc(dateStr)} • ${esc(n.category || 'OFFICIAL NOTICE')}</span>
               <strong style="font-size:0.92rem;">${esc(n.title || n.content)}</strong>
-              ${safeHref ? `<div style="margin-top:4px;"><a href="${safeHref}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem; font-weight:600;">Open Official Document →</a></div>` : ''}
+              ${safeHref ? `<div style="margin-top:4px;"><a href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem; font-weight:600;">Open document →</a></div>` : ''}
             </div>
             ${adminMode ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminEditRow('notices', '${esc(n.id)}')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteRow('notices', '${esc(n.id)}')">Delete</button>` : ''}
           </li>
@@ -2056,10 +2505,10 @@
       const adminMode = isUserAdmin();
       box.innerHTML = dbToppers.map(t => {
         const avatar = cleanURL(t.photo);
-        const initials = (String(t.name || 'Student').trim().split(/\\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase()) || 'S';
+        const initials = (String(t.name || 'Student').trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase()) || 'S';
         return `
           <div class="topper-item">
-            ${avatar ? `<img class="topper-img" src="${avatar}" alt="${esc(t.name)}" loading="lazy" />` : `<div class="topper-img topper-initials" aria-label="${esc(t.name)}">${esc(initials)}</div>`}
+            ${avatar ? `<img class="topper-img" src="${esc(avatar)}" alt="${esc(t.name)}" loading="lazy" />` : `<div class="topper-img topper-initials" aria-label="${esc(t.name)}">${esc(initials)}</div>`}
             <div style="flex:1;">
               <strong style="font-size:0.95rem; display:block;">${esc(t.name)}</strong>
               <span style="font-size:0.8rem; color:var(--text-muted);">${esc(t.branch || t.college || '')}</span>
@@ -2109,7 +2558,7 @@
         return `
           <article class="resource-card">
             <div class="resource-cover">
-              <img src="${cover}" alt="${esc(r.title)}" loading="lazy" />
+              <img src="${esc(cover)}" alt="${esc(r.title)}" loading="lazy" />
               <div class="resource-tags">
                 <span class="tag-pill">${esc(r.branch || 'Diploma')}</span>
                 <span class="tag-pill">${esc(r.semester || 'All Sem')}</span>
@@ -2118,7 +2567,8 @@
             <div class="resource-body">
               <h3>${esc(r.title)}</h3>
               <div style="display:flex; gap:8px;">
-                ${pdfLink ? `<a href="${pdfLink}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1;">Open PDF / Notes</a>` : `<span class="btn btn-outline" style="flex:1;">Link Unavailable</span>`}
+                ${pdfLink ? `<a href="${esc(pdfLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1;">Open PDF / Notes</a>` : `<span class="btn btn-outline" style="flex:1;">Link Unavailable</span>`}
+                ${pdfLink ? `<button type="button" class="btn btn-outline" data-copy="${esc(pdfLink)}">Copy link</button>` : ''}
                 ${adminMode ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminEditRow('resources', '${esc(r.id)}')">Edit</button> <button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteRow('resources', '${esc(r.id)}')">Delete</button>` : ''}
               </div>
             </div>
@@ -2360,11 +2810,11 @@
     async function handlePostAcademicDoubt(e) {
       e.preventDefault();
       if (document.getElementById('hp-doubt-trap').value) return;
-      if (!activeUser) return notify('Please Sign in with Google to post a doubt.');
+      if (!activeUser) return formStatus('doubt-status', 'error', 'Sign in with Google to post a doubt.');
 
       const subj = document.getElementById('doubt-subj-input').value.trim();
       const q = document.getElementById('doubt-q-input').value.trim();
-      if (subj.length < 2 || q.length < 8) return notify('Please enter a subject and clear question.');
+      if (subj.length < 2 || q.length < 8) return formStatus('doubt-status', 'error', 'Enter a subject (at least 2 characters) and a clear question (at least 8 characters).');
 
       const btn = document.getElementById('doubt-post-btn');
       btn.disabled = true;
@@ -2379,9 +2829,10 @@
       }]);
 
       btn.disabled = false;
-      if (error) notify('Error: ' + error.message);
+      if (error) formStatus('doubt-status', 'error', 'Your doubt was not posted. ' + error.message);
       else {
         e.target.reset();
+        formStatus('doubt-status', 'ok', 'Your doubt is posted. Other students can now answer it.');
         notify('Academic doubt posted!');
       }
     }
@@ -2402,7 +2853,7 @@
             </div>
             <p style="font-size:0.88rem;">"${esc(r.content)}"</p>
           </div>
-          <span style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">— ${esc(r.user_name || 'Student')} (${esc(r.branch || 'Diploma')})</span>
+          <span style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">By ${esc(r.user_name || 'Student')} (${esc(r.branch || 'Diploma')})</span>
         </article>
       `).join('');
     }
@@ -2436,11 +2887,11 @@
     async function handleResourceSubmission(e) {
       e.preventDefault();
       if (document.getElementById('hp-res-trap').value) return;
-      if (!activeUser) return notify('Please Sign in with Google to submit study notes.');
+      if (!activeUser) return formStatus('sub-res-status', 'error', 'Sign in with Google to submit study notes.');
 
       const title = document.getElementById('sub-res-title').value.trim();
       const url = cleanURL(document.getElementById('sub-res-url').value.trim());
-      if (!url) return notify('Please enter a valid https:// link.');
+      if (!url) return formStatus('sub-res-status', 'error', 'Enter a valid https:// link to your PDF or Drive file.');
 
       const { error } = await sb.from('submissions').insert([{
         user_id: activeUser.id,
@@ -2452,9 +2903,10 @@
         status: 'pending'
       }]);
 
-      if (error) notify('Submission error: ' + error.message);
+      if (error) formStatus('sub-res-status', 'error', 'Your notes were not submitted. ' + error.message);
       else {
         e.target.reset();
+        formStatus('sub-res-status', 'ok', 'Thank you. Your notes are with the Administrator for review. Reward coins are added after approval.');
         notify('Notes submitted to Administrator for review!');
       }
     }
@@ -2776,7 +3228,7 @@
       if (error) notify('Error: ' + error.message);
       else {
         e.target.reset();
-        notify('Official notice published!');
+        notify('Notice published!');
         fetchAllDatabaseTables();
       }
     }
@@ -2800,7 +3252,7 @@
 
     async function adminDeleteRow(tableName, rowId) {
       if (!isUserAdmin()) return;
-      if (!confirm('Are you sure you want to permanently delete this record?')) return;
+      if (!(await askConfirm('Permanently delete this record? This cannot be undone.', 'Delete'))) return;
       const { error } = await sb.from(tableName).delete().eq('id', rowId);
       if (error) notify('Delete failed: ' + error.message);
       else {
@@ -2823,7 +3275,7 @@
           <div>
             <span class="notice-date">${esc(s.submission_type || 'submission').toUpperCase()} • STATUS: ${esc(s.status)} • USER: ${esc(s.user_email || s.user_id)}</span>
             <strong>${esc(s.title || s.notes)}</strong>
-            ${s.url ? `<div><a href="${cleanURL(s.url)}" target="_blank" rel="noopener">Inspect Submitted URL →</a></div>` : ''}
+            ${s.url ? `<div><a href="${esc(cleanURL(s.url))}" target="_blank" rel="noopener">Inspect Submitted URL →</a></div>` : ''}
           </div>
           <div style="display:flex; gap:6px;">
             ${s.status !== 'approved' ? `<button type="button" class="btn btn-primary btn-sm" onclick="adminApproveSubmission('${esc(s.id)}', '${esc(s.user_id)}')">Approve (+Coins)</button>` : ''}
@@ -2971,7 +3423,7 @@
     function csvCell(value) {
       let s = value === null || value === undefined ? '' : String(value);
       // Stop spreadsheet formula injection: a leading = + - @ or tab is read as a formula.
-      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/^[\t\r]/.test(s) || /^\s*[=+\-@]/.test(s)) s = "'" + s;
       return '"' + s.replace(/"/g, '""') + '"';
     }
 
@@ -3059,6 +3511,8 @@
     window.addEventListener('DOMContentLoaded', async () => {
       initLanguage();
       initTheme();
+      initPageChrome();
+      setLoadingState();
       if (!localStorage.getItem('np_cookie_consent_v2')) {
         document.getElementById('cookie-consent-box').style.display = 'block';
       }
@@ -3088,8 +3542,11 @@
           }
         });
 
+        captureCampaignVisit();
         await fetchAllDatabaseTables();
         subscribeRealtimeFeed();
+      } else {
+        ['overview-notices-list', 'overview-toppers-list', 'library-resources-grid', 'academic-doubts-list'].forEach((id) => showLoadError(id, 'Data could not be loaded. Check your connection and refresh the page.'));
       }
 
       // Initialize the CBT question builder with one blank question.
