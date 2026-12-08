@@ -777,6 +777,14 @@
     @media (max-width: 600px) { .footer-links { grid-template-columns: 1fr; } .hero-card h1 { font-size: 2.5rem; } }
     @media (max-width: 520px) { .split-grid > .panel { padding: 24px; } }
     .panel-title, .faq-side h2, .contact-card h2, .dept-head h2 { line-height: 1.12; }
+    /* The admin tab adds a sixth item, so for admins only the header uses two rows on desktop:
+       brand and controls on top, the tabs below. Students keep the single row. */
+    @media (min-width: 1240px) {
+      body.is-admin .nav-bar { flex-wrap: wrap; height: auto; padding-top: 14px; padding-bottom: 14px; row-gap: 14px; }
+      body.is-admin .nav-bar .brand-link { order: 1; }
+      body.is-admin .header-controls { order: 2; }
+      body.is-admin .desktop-nav { order: 3; flex: 0 0 100%; width: 100%; justify-content: space-between; }
+    }
   </style>
 </head>
 <body>
@@ -2885,6 +2893,7 @@
       const deskAdmin = document.getElementById('desktop-admin-btn');
       const logoutBtn = document.getElementById('hub-logout-btn');
       document.body.classList.toggle('is-signed-in', !!activeUser);
+      document.body.classList.toggle('is-admin', isUserAdmin());
 
       if (activeUser) {
         loginBtn.style.display = 'none';
