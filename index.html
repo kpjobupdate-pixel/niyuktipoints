@@ -413,6 +413,9 @@
     .dept-foot { margin-top: auto; padding: 22px 0 26px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9375rem; font-weight: 700; color: #F2EEE4; border-top: 1px solid rgba(242, 238, 228, 0.25); }
     .dept-arrow { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #A9D6BE; color: #A9D6BE; font-size: 1.125rem; line-height: 1; transition: background-color 0.15s, color 0.15s; }
     .dept-card:hover .dept-arrow { background-color: #A9D6BE; color: #123D2E; }
+    .dept-img { display: block; width: 100%; height: 120px; object-fit: cover; margin: auto 0 18px; }
+    .dept-img + .dept-foot { margin-top: 0; }
+    .dept-card[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
     @media (max-width: 980px) {
       .dept-band .grid-4 { grid-template-columns: 1fr 1fr; }
       .dept-card:nth-child(2n) { border-right: 0; }
@@ -1016,7 +1019,7 @@
           <p>Select your branch to open filtered semester notes and PYQ papers</p>
         </div>
 
-        <div class="grid-4">
+        <div class="grid-4" id="dept-grid">
           <article class="dept-card" onclick="openDepartmentLibrary('Electrical Engineering')">
             <span class="dept-code">EE</span>
             <div class="dept-body">
@@ -1072,12 +1075,12 @@
         </div>
       </div>
 
-      <section class="faq" aria-labelledby="faq-title">
+      <section class="faq" id="faq-section" aria-labelledby="faq-title">
         <div class="faq-side">
           <span class="eyebrow-label">Help</span>
           <h2 id="faq-title">Frequently asked questions</h2>
         </div>
-        <div class="faq-list">
+        <div class="faq-list" id="faq-list">
           <details>
             <summary>Do I need a password?</summary>
             <p>No. You sign in with your Google account. NiyuktiPoints never sees or stores your Google password.</p>
@@ -1549,6 +1552,10 @@
               <label>Reference PDF link (optional)</label>
               <input type="url" id="adm-not-link" class="input" placeholder="https://..." />
             </div>
+            <div class="field-group">
+              <label for="adm-not-category">Category (optional)</label>
+              <input type="text" id="adm-not-category" class="input" maxlength="60" placeholder="e.g., Exam schedule, Recruitment, Result" />
+            </div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Publish Notice</button>
           </form>
         </details>
@@ -1621,12 +1628,88 @@
           <div id="admin-manage-list" class="notice-list"><div class="empty-state">Loading records...</div></div>
         </details>
 
+        <details class="panel admin-section">
+          <summary><h3>13. FAQ shown on the home page (faq_items)</h3></summary>
+          <div class="admin-tools">
+            <p>Questions and answers in the FAQ at the bottom of the home page. Hide keeps an item saved without showing it. Use Order to set the sequence (0 shows first).</p>
+          </div>
+          <form onsubmit="adminAddFaq(event)" class="grid-2" style="gap:10px; margin-bottom:16px;">
+            <div class="field-group" style="grid-column:1 / -1;">
+              <label for="adm-faq-q">Question</label>
+              <input type="text" id="adm-faq-q" class="input" required minlength="3" maxlength="300" placeholder="e.g., How do I earn coins?" />
+            </div>
+            <div class="field-group" style="grid-column:1 / -1;">
+              <label for="adm-faq-a">Answer</label>
+              <textarea id="adm-faq-a" class="input" required minlength="3" maxlength="2000" rows="3"></textarea>
+            </div>
+            <div class="field-group">
+              <label for="adm-faq-order">Order (0 shows first)</label>
+              <input type="number" id="adm-faq-order" class="input" min="0" max="999" value="0" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="submit" class="btn btn-primary">Add FAQ item</button>
+            </div>
+          </form>
+          <div id="admin-faq-list" class="notice-list"><div class="empty-state">Loading FAQ...</div></div>
+        </details>
+
+        <details class="panel admin-section">
+          <summary><h3>14. Engineering departments on the home page (departments)</h3></summary>
+          <div class="admin-tools">
+            <p>The department cards on the home page. Each card opens the study library for its branch. The image is optional: JPG, PNG or WebP, 2 MB at most.</p>
+          </div>
+          <form onsubmit="adminAddDepartment(event)" class="grid-2" style="gap:10px; margin-bottom:16px;">
+            <div class="field-group">
+              <label for="adm-dept-code">Short code (e.g., EE, CS / IT)</label>
+              <input type="text" id="adm-dept-code" class="input" required maxlength="12" />
+            </div>
+            <div class="field-group">
+              <label for="adm-dept-title">Card title</label>
+              <input type="text" id="adm-dept-title" class="input" required minlength="3" maxlength="80" />
+            </div>
+            <div class="field-group">
+              <label for="adm-dept-branch">Opens library branch</label>
+              <select id="adm-dept-branch" class="input">
+                <option value="Electrical Engineering">Electrical Engineering</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Computer Science">Computer Science</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="adm-dept-order">Order (0 shows first)</label>
+              <input type="number" id="adm-dept-order" class="input" min="0" max="999" value="0" />
+            </div>
+            <div class="field-group" style="grid-column:1 / -1;">
+              <label for="adm-dept-desc">Description (subjects)</label>
+              <textarea id="adm-dept-desc" class="input" required minlength="3" maxlength="300" rows="2"></textarea>
+            </div>
+            <div class="field-group" style="grid-column:1 / -1;">
+              <label for="adm-dept-img">Image (optional)</label>
+              <input type="file" id="adm-dept-img" class="input" accept="image/jpeg,image/png,image/webp" />
+            </div>
+            <div style="grid-column:1 / -1;">
+              <button type="submit" class="btn btn-primary">Add department</button>
+            </div>
+          </form>
+          <div id="admin-dept-list" class="notice-list"><div class="empty-state">Loading departments...</div></div>
+        </details>
+
         <details class="panel admin-section" ontoggle="if (this.open) loadBannerAdmin()">
-          <summary><h3>13. Banners and offers (site_items, kind banner)</h3></summary>
+          <summary><h3>15. Banners and offers (site_items, kind banner)</h3></summary>
           <div class="admin-tools">
             <p>Banners show under the header (strip) or as a popup once per visit. Add or edit them on the student page with Add banner, or from this list.</p>
             <div id="banner-admin-list" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
+        </details>
+
+        <details class="panel admin-section" ontoggle="if (this.open) loadContentHistory()">
+          <summary><h3>16. Content history and undo (site_item_versions)</h3></summary>
+          <div class="admin-tools">
+            <p>Every save, publish, restore and delete of site text and banners, newest first (the last 20 per item are kept). Restore copies an old version into the draft. Nothing goes live until you publish it from Edit this site.</p>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadContentHistory()">Refresh history</button>
+          </div>
+          <div id="content-history-list" style="display:flex; flex-direction:column; gap:8px;"><div class="empty-state">Opening this section loads the history.</div></div>
         </details>
 
     </div>
@@ -1824,6 +1907,10 @@
     const shownRows = (rows, flag) => (rows || []).filter(row => row[flag] !== false);
     let dbDoubts = [];
     let dbReviews = [];
+    let dbFaq = [];
+    let dbDepartments = [];
+    let faqLoaded = false;
+    let departmentsLoaded = false;
 
     // Dynamic Portal Settings from `site_settings`
     let portalRules = {
@@ -2973,6 +3060,21 @@
       const { data: reviews, error: reviewsError } = await sb.from('reviews').select('*').order('created_at', { ascending: false }).limit(30);
       if (reviewsError) showLoadError('student-reviews-grid', 'Reviews could not be loaded. Refresh the page to try again.');
       else { dbReviews = reviews || []; renderReviewsGrid(); }
+      renderAdminManage();
+
+      // 8. FAQ and departments (migration 22). If a table is missing, the static home page stays as it is.
+      const [faqResult, departmentsResult] = await Promise.all([
+        sb.from('faq_items').select('*').order('sort_order', { ascending: true }),
+        sb.from('departments').select('*').order('sort_order', { ascending: true })
+      ]);
+      faqLoaded = !faqResult.error;
+      if (faqLoaded) dbFaq = faqResult.data || [];
+      departmentsLoaded = !departmentsResult.error;
+      if (departmentsLoaded) dbDepartments = departmentsResult.data || [];
+      renderPublicFaq();
+      renderPublicDepartments();
+      renderAdminFaq();
+      renderAdminDepartments();
 
       document.querySelectorAll('[aria-busy="true"]').forEach((el) => el.removeAttribute('aria-busy'));
       renderSecretAchievementMount();
@@ -3347,12 +3449,13 @@
 
     function renderReviewsGrid() {
       const grid = document.getElementById('student-reviews-grid');
-      if (!dbReviews.length) {
+      const visibleReviews = shownRows(dbReviews, 'is_approved');
+      if (!visibleReviews.length) {
         grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No student reviews submitted yet. Be the first to review!</div>`;
         return;
       }
       const adminMode = isUserAdmin();
-      grid.innerHTML = dbReviews.map(r => `
+      grid.innerHTML = visibleReviews.map(r => `
         <article class="panel" style="padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -3439,38 +3542,60 @@
 
     // Admin edit dialog with allowlisted fields. Existing CBT question arrays remain untouched.
     const ADMIN_EDIT_FIELDS = {
-      notices: [{key:'title',label:'Headline',required:true},{key:'link',label:'Document link',type:'url'}],
+      notices: [{key:'title',label:'Headline',required:true,maxLength:300},{key:'category',label:'Category (optional)',maxLength:60},{key:'link',label:'Document link',type:'url'}],
       resources: [{key:'title',label:'Resource title',required:true},{key:'branch',label:'Branch',required:true},{key:'semester',label:'Semester',required:true},{key:'url',label:'Resource URL',type:'url'},{key:'image_url',label:'Cover image URL',type:'url'}],
       toppers: [{key:'name',label:'Student name',required:true},{key:'score',label:'Achievement / score',required:true},{key:'branch',label:'Branch / college',required:true},{key:'photo',label:'Photo URL',type:'url'}],
-      mock_tests: [{key:'title',label:'Test title',required:true},{key:'branch',label:'Branch',required:true},{key:'duration_mins',label:'Duration (minutes)',type:'number',required:true,min:1}]
+      mock_tests: [{key:'title',label:'Test title',required:true},{key:'branch',label:'Branch',required:true},{key:'duration_mins',label:'Duration (minutes)',type:'number',required:true,min:1}],
+      faq_items: [{key:'question',label:'Question',required:true,maxLength:300},{key:'answer',label:'Answer',type:'textarea',required:true,maxLength:2000},{key:'sort_order',label:'Order (0 shows first)',type:'number',required:true,min:0,max:999}],
+      departments: [{key:'code',label:'Short code',required:true,maxLength:12},{key:'title',label:'Card title',required:true,maxLength:80},{key:'library_branch',label:'Opens library branch',type:'select',options:['Electrical Engineering','Mechanical Engineering','Civil Engineering','Computer Science'],required:true},{key:'description',label:'Description (subjects)',type:'textarea',required:true,maxLength:300},{key:'sort_order',label:'Order (0 shows first)',type:'number',required:true,min:0,max:999},{key:'image_url',label:'Image URL (optional)',type:'url'},{key:'image_file',label:'Or upload a new image (JPG, PNG or WebP, 2 MB max)',type:'file'}]
     };
     function closeAdminEdit() {
       const overlay=document.getElementById('admin-edit-overlay'); if(overlay) overlay.hidden=true;
-      const form=document.getElementById('admin-edit-form'); if(form) form.innerHTML='';
+      const form=document.getElementById('admin-edit-form'); if(form) { form.innerHTML=''; delete form.dataset.mode; }
     }
     function adminEditRow(tableName,rowId) {
       if(!isUserAdmin()) return notify('Administrator access required.');
       const allowed=ADMIN_EDIT_FIELDS[tableName]; if(!allowed) return notify('Editing is not enabled for this record type.');
-      const cache={notices:dbNotices,resources:dbResources,toppers:dbToppers,mock_tests:dbMocks};
+      const cache={notices:dbNotices,resources:dbResources,toppers:dbToppers,mock_tests:dbMocks,faq_items:dbFaq,departments:dbDepartments};
       const record=(cache[tableName]||[]).find(row=>String(row.id)===String(rowId));
       if(!record) return notify('Record not found. Refresh the data and retry.');
       const form=document.getElementById('admin-edit-form');
+      delete form.dataset.mode;
       const inputs=allowed.map(field=>{
+        const id='admin-edit-'+field.key;
+        const label='<label for="'+id+'">'+esc(field.label)+'</label>';
         const value=field.key==='link'&&tableName==='notices'?(record.link||record.url||''):(record[field.key]??'');
-        return '<div class="field-group"><label for="admin-edit-'+field.key+'">'+esc(field.label)+'</label><input id="admin-edit-'+field.key+'" name="'+field.key+'" class="input" type="'+(field.type||'text')+'" value="'+esc(value)+'" '+(field.required?'required':'')+' '+(field.min!==undefined?'min="'+field.min+'"':'')+' '+(field.type==='url'?'placeholder="https://..."':'')+' /></div>';
+        const req=field.required?' required':'';
+        const max=field.maxLength?' maxlength="'+field.maxLength+'"':'';
+        if(field.type==='textarea') return '<div class="field-group">'+label+'<textarea id="'+id+'" name="'+field.key+'" class="input" rows="3"'+req+max+'>'+esc(value)+'</textarea></div>';
+        if(field.type==='select') return '<div class="field-group">'+label+'<select id="'+id+'" name="'+field.key+'" class="input"'+req+'>'+field.options.map(o=>'<option value="'+esc(o)+'"'+(o===value?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div>';
+        if(field.type==='file') return '<div class="field-group">'+label+'<input id="'+id+'" name="'+field.key+'" class="input" type="file" accept="image/jpeg,image/png,image/webp" /></div>';
+        return '<div class="field-group">'+label+'<input id="'+id+'" name="'+field.key+'" class="input" type="'+(field.type||'text')+'" value="'+esc(value)+'"'+req+(field.min!==undefined?' min="'+field.min+'"':'')+(field.max!==undefined?' max="'+field.max+'"':'')+max+(field.type==='url'?' placeholder="https://..."':'')+' /></div>';
       }).join('');
-      form.innerHTML='<input type="hidden" name="record_id" value="'+esc(record.id)+'" /><input type="hidden" name="table_name" value="'+tableName+'" />'+inputs+(tableName==='mock_tests'?'<p style="font-size:.8rem;color:var(--text-muted);">Questions are not editable here; existing questions will be preserved.</p>':'')+'<div class="admin-edit-actions"><button type="button" class="btn btn-outline" onclick="closeAdminEdit()">Cancel</button><button type="submit" class="btn btn-primary">Save changes</button></div>';
-      document.getElementById('admin-edit-title').textContent='Edit '+({notices:'Notice',resources:'Study material',toppers:'Hall of Fame entry',mock_tests:'CBT test'}[tableName]||'record');
+      form.innerHTML='<input type="hidden" name="record_id" value="'+esc(record.id)+'" /><input type="hidden" name="table_name" value="'+tableName+'" />'+inputs+(tableName==='mock_tests'?'<p style="font-size:.8rem;color:var(--text-muted);">Questions are edited with the Questions button in Manage content.</p>':'')+'<div class="admin-edit-actions"><button type="button" class="btn btn-outline" onclick="closeAdminEdit()">Cancel</button><button type="submit" class="btn btn-primary">Save changes</button></div>';
+      document.getElementById('admin-edit-title').textContent='Edit '+({notices:'Notice',resources:'Study material',toppers:'Hall of Fame entry',mock_tests:'CBT test',faq_items:'FAQ item',departments:'Department'}[tableName]||'record');
       document.getElementById('admin-edit-overlay').hidden=false; const first=form.querySelector('input:not([type=hidden])'); if(first)first.focus();
     }
     async function saveAdminEdit(event) {
-      event.preventDefault(); if(!isUserAdmin()||!sb)return notify('Administrator access and database connection required.');
-      const form=event.currentTarget,tableName=form.elements.table_name.value,rowId=form.elements.record_id.value,fields=ADMIN_EDIT_FIELDS[tableName];
+      event.preventDefault();
+      const form=event.currentTarget;
+      if(form.dataset.mode==='mock-questions') return saveMockQuestions(event);
+      if(!isUserAdmin()||!sb)return notify('Administrator access and database connection required.');
+      const tableName=form.elements.table_name.value,rowId=form.elements.record_id.value,fields=ADMIN_EDIT_FIELDS[tableName];
       if(!fields)return notify('Invalid record type.'); const payload={};
-      for(const field of fields){const raw=form.elements[field.key].value.trim();if(field.required&&!raw)return notify('Please fill '+field.label+'.');
+      for(const field of fields){
+        if(field.type==='file') continue;
+        const raw=form.elements[field.key].value.trim();
+        if(field.required&&!raw)return notify('Please fill '+field.label+'.');
+        if(field.maxLength&&raw.length>field.maxLength)return notify(field.label+' is too long.');
         if(field.type==='url'&&raw){const safe=cleanURL(raw);if(!safe)return notify('Enter a valid HTTPS link for '+field.label+'.');payload[field.key]=safe;}
-        else if(field.type==='number'){const number=Number(raw);if(!Number.isFinite(number)||(field.min!==undefined&&number<field.min))return notify('Invalid '+field.label+'.');payload[field.key]=number;}
+        else if(field.type==='number'){const number=Number(raw);if(!Number.isFinite(number)||(field.min!==undefined&&number<field.min)||(field.max!==undefined&&number>field.max))return notify('Invalid '+field.label+'.');payload[field.key]=number;}
+        else if(field.type==='select'){if(!field.options.includes(raw))return notify('Choose a valid '+field.label+'.');payload[field.key]=raw;}
         else payload[field.key]=raw||null;
+      }
+      if(tableName==='departments'){
+        const file=form.elements.image_file&&form.elements.image_file.files[0];
+        if(file){const url=await uploadDepartmentImage(file);if(!url)return;payload.image_url=url;}
       }
       const {error}=await sb.from(tableName).update(payload).eq('id',rowId);if(error)return notify('Update failed: '+error.message);
       closeAdminEdit();notify('Record updated successfully.');await fetchAllDatabaseTables();
@@ -3732,7 +3857,8 @@
       if (!isUserAdmin()) return;
       const title = document.getElementById('adm-not-title').value.trim();
       const link = cleanURL(document.getElementById('adm-not-link').value.trim());
-      const { error } = await sb.from('notices').insert([{ title, link }]);
+      const category = document.getElementById('adm-not-category').value.trim();
+      const { error } = await sb.from('notices').insert([{ title, link, category: category || null }]);
       if (error) notify('Error: ' + error.message);
       else {
         e.target.reset();
@@ -3790,6 +3916,7 @@
           <div><strong>${esc(m.name)}</strong> &lt;${esc(m.email)}&gt; ${m.is_read ? '' : '<strong>(new)</strong>'} <span class="mono">${esc(new Date(m.created_at).toLocaleString())}</span></div>
           <p style="white-space:pre-wrap; margin:6px 0;">${esc(m.message)}</p>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email || '') ? `<a class="btn btn-outline" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Re: your message to NiyuktiPoints')}">Reply by email</a>` : ''}
             ${m.is_read ? '' : `<button type="button" class="btn btn-outline" onclick="markContactRead(${Number(m.id)})">Mark read</button>`}
             <button type="button" class="btn btn-outline" onclick="deleteContactMessage(${Number(m.id)})">Delete</button>
           </div>
@@ -3831,7 +3958,8 @@
         { table: 'notices', label: 'Notices', rows: dbNotices, flag: 'is_active', title: r => r.title || 'Untitled notice' },
         { table: 'toppers', label: 'Hall of Fame', rows: dbToppers, flag: 'is_approved', title: r => [r.name || r.full_name || 'Student', r.score].filter(Boolean).join(' · ') },
         { table: 'resources', label: 'Study material', rows: dbResources, flag: 'is_active', title: r => [r.title || 'Untitled', r.branch, r.semester].filter(Boolean).join(' · ') },
-        { table: 'mock_tests', label: 'CBT tests', rows: dbMocks, flag: 'is_active', title: r => r.title || 'Untitled test' }
+        { table: 'mock_tests', label: 'CBT tests', rows: dbMocks, flag: 'is_active', title: r => r.title || 'Untitled test' },
+        { table: 'reviews', label: 'Student reviews', rows: dbReviews, flag: 'is_approved', editable: false, title: r => [r.rating ? r.rating + '/5' : '', r.user_name || r.student_name || 'Student', String(r.content || r.review_text || '').slice(0, 80)].filter(Boolean).join(' · ') }
       ];
       box.innerHTML = groups.map(g => {
         const heading = `<p class="notice-date" style="margin:14px 0 6px;">${esc(g.label)} (${g.rows.length})</p>`;
@@ -3842,7 +3970,8 @@
           return `<div class="notice-item">
             <div><span class="notice-date">${on ? 'VISIBLE' : 'HIDDEN FROM SITE'}</span><strong>${esc(g.title(r))}</strong></div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="adminEditRow('${g.table}', '${id}')">Edit</button>
+              ${g.editable === false ? '' : `<button type="button" class="btn btn-outline btn-sm" onclick="adminEditRow('${g.table}', '${id}')">Edit</button>`}
+              ${g.table === 'mock_tests' ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminEditMockQuestions('${id}')">Questions</button>` : ''}
               <button type="button" class="btn btn-outline btn-sm" onclick="adminToggleRow('${g.table}', '${id}', '${g.flag}', ${!on})">${on ? 'Hide' : 'Show'}</button>
               <button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteRow('${g.table}', '${id}')">Delete</button>
             </div>
@@ -3857,6 +3986,271 @@
       if (error) return notify('Update failed: ' + error.message);
       notify(value ? 'Shown on the site.' : 'Hidden from the site. The record is kept.');
       await fetchAllDatabaseTables();
+    }
+
+    // FAQ and departments (migration 22). Public pages keep their static markup if these tables cannot be read.
+    const DEPARTMENT_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+    const DEPARTMENT_IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    const MOCK_BRANCH_OPTIONS = ['Electrical Engineering', 'Mechanical Engineering', 'Civil Engineering', 'Computer Science', 'Common / All'];
+
+    async function uploadDepartmentImage(file) {
+      if (!DEPARTMENT_IMAGE_TYPES[file.type]) { notify('Choose a JPG, PNG or WebP image.'); return ''; }
+      if (file.size > DEPARTMENT_IMAGE_MAX_BYTES) { notify('Image must be 2 MB or smaller.'); return ''; }
+      const path = 'departments/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + DEPARTMENT_IMAGE_TYPES[file.type];
+      const { error } = await sb.storage.from('study-materials').upload(path, file, { upsert: false, contentType: file.type });
+      if (error) { notify('Image upload failed: ' + error.message); return ''; }
+      return sb.storage.from('study-materials').getPublicUrl(path).data.publicUrl;
+    }
+
+    // Shared admin list for FAQ and departments: Edit, Show or Hide, Delete.
+    function renderAdminRowList(boxId, tableName, rows, titleFor, emptyText, notReadyText) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      if (!isUserAdmin()) { box.innerHTML = ''; return; }
+      if (!rows) { box.innerHTML = `<div class="empty-state">${esc(notReadyText)}</div>`; return; }
+      if (!rows.length) { box.innerHTML = `<div class="empty-state">${esc(emptyText)}</div>`; return; }
+      box.innerHTML = rows.map(r => {
+        const on = r.is_active !== false;
+        const id = esc(String(r.id));
+        return `<div class="notice-item">
+          <div><span class="notice-date">${on ? 'VISIBLE' : 'HIDDEN FROM SITE'} • ORDER ${esc(r.sort_order ?? 0)}</span><strong>${esc(titleFor(r))}</strong></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="adminEditRow('${tableName}', '${id}')">Edit</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="adminToggleRow('${tableName}', '${id}', 'is_active', ${!on})">${on ? 'Hide' : 'Show'}</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteRow('${tableName}', '${id}')">Delete</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderAdminFaq() {
+      renderAdminRowList('admin-faq-list', 'faq_items', faqLoaded ? dbFaq : null,
+        r => r.question || 'Untitled question',
+        'No FAQ items yet. Add the first one above.',
+        'The FAQ table is not loaded. Run supabase/sql/22-faq-departments.sql in the Supabase SQL editor, then refresh this page.');
+    }
+
+    function renderAdminDepartments() {
+      renderAdminRowList('admin-dept-list', 'departments', departmentsLoaded ? dbDepartments : null,
+        r => [r.code, r.title, r.library_branch].filter(Boolean).join(' · '),
+        'No departments yet. Add one above.',
+        'The departments table is not loaded. Run supabase/sql/22-faq-departments.sql in the Supabase SQL editor, then refresh this page.');
+    }
+
+    async function adminAddFaq(e) {
+      e.preventDefault();
+      if (!isUserAdmin() || !sb) return notify('Administrator access and database connection required.');
+      const question = document.getElementById('adm-faq-q').value.trim();
+      const answer = document.getElementById('adm-faq-a').value.trim();
+      const sort_order = Number(document.getElementById('adm-faq-order').value) || 0;
+      if (question.length < 3 || answer.length < 3) return notify('The question and the answer need at least 3 characters each.');
+      const { error } = await sb.from('faq_items').insert([{ question, answer, sort_order, is_active: true }]);
+      if (error) return notify('FAQ not saved: ' + error.message);
+      e.target.reset();
+      notify('FAQ item added.');
+      fetchAllDatabaseTables();
+    }
+
+    async function adminAddDepartment(e) {
+      e.preventDefault();
+      if (!isUserAdmin() || !sb) return notify('Administrator access and database connection required.');
+      const row = {
+        code: document.getElementById('adm-dept-code').value.trim(),
+        title: document.getElementById('adm-dept-title').value.trim(),
+        library_branch: document.getElementById('adm-dept-branch').value,
+        description: document.getElementById('adm-dept-desc').value.trim(),
+        sort_order: Number(document.getElementById('adm-dept-order').value) || 0,
+        image_url: null,
+        is_active: true
+      };
+      if (!row.code || row.title.length < 3 || row.description.length < 3) return notify('Fill in the short code, a title of at least 3 characters and a description.');
+      const file = document.getElementById('adm-dept-img').files[0];
+      if (file) {
+        row.image_url = await uploadDepartmentImage(file);
+        if (!row.image_url) return;
+      }
+      const { error } = await sb.from('departments').insert([row]);
+      if (error) return notify('Department not saved: ' + error.message);
+      e.target.reset();
+      notify('Department added.');
+      fetchAllDatabaseTables();
+    }
+
+    // Public FAQ: visible rows only. If the table is missing, the static FAQ stays.
+    function renderPublicFaq() {
+      const list = document.getElementById('faq-list');
+      const section = document.getElementById('faq-section');
+      if (!faqLoaded || !list || !section) return;
+      const rows = shownRows(dbFaq, 'is_active');
+      section.style.display = rows.length ? '' : 'none';
+      list.innerHTML = rows.map(f => `
+        <details>
+          <summary>${esc(f.question)}</summary>
+          <p>${esc(f.answer).replace(/\n/g, '<br>')}</p>
+        </details>`).join('');
+    }
+
+    // Public departments: each card opens the library for its branch.
+    function renderPublicDepartments() {
+      const grid = document.getElementById('dept-grid');
+      if (!departmentsLoaded || !grid) return;
+      const rows = shownRows(dbDepartments, 'is_active');
+      if (!rows.length) {
+        grid.innerHTML = '<p class="empty-state" style="grid-column:1 / -1;">Departments will appear here soon.</p>';
+        return;
+      }
+      grid.innerHTML = rows.map(d => {
+        const img = cleanURL(d.image_url);
+        return `<article class="dept-card" role="button" tabindex="0" data-branch="${esc(d.library_branch)}">
+          <span class="dept-code">${esc(d.code)}</span>
+          <div class="dept-body">
+            <h3>${esc(d.title)}</h3>
+            <p>${esc(d.description)}</p>
+          </div>
+          ${img ? `<img class="dept-img" src="${esc(img)}" alt="" loading="lazy" />` : ''}
+          <span class="dept-foot">Open library <span class="dept-arrow" aria-hidden="true">&rarr;</span></span>
+        </article>`;
+      }).join('');
+    }
+
+    document.addEventListener('click', (event) => {
+      const card = event.target.closest && event.target.closest('#dept-grid .dept-card[data-branch]');
+      if (card) openDepartmentLibrary(card.dataset.branch);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const card = event.target.closest && event.target.closest('#dept-grid .dept-card[data-branch]');
+      if (card) { event.preventDefault(); openDepartmentLibrary(card.dataset.branch); }
+    });
+
+    async function adminRejectSubmission(subId) {
+      if (!isUserAdmin() || !sb) return;
+      if (!(await askConfirm('Reject this submission? It will not earn reward coins.', 'Reject'))) return;
+      const { error } = await sb.from('submissions').update({ status: 'rejected' }).eq('id', subId);
+      if (error) return notify('Reject failed: ' + error.message);
+      notify('Submission rejected.');
+      loadAdminSubmissions();
+    }
+
+    // Content history: site_item_versions (owner only). Restore copies a version into the draft.
+    async function loadContentHistory() {
+      const box = document.getElementById('content-history-list');
+      if (!box || !sb) return;
+      if (!siteOwnerFlag) { box.innerHTML = '<div class="empty-state">Only the site owner account can view content history.</div>'; return; }
+      box.innerHTML = '<div class="empty-state">Loading history...</div>';
+      const { data, error } = await sb.from('site_item_versions').select('id, item_key, action, actor_email, created_at, snapshot').order('created_at', { ascending: false }).limit(60);
+      if (error) { box.innerHTML = `<div class="empty-state">History could not be loaded. ${esc(error.message)}</div>`; return; }
+      if (!data || !data.length) { box.innerHTML = '<div class="empty-state">No changes recorded yet.</div>'; return; }
+      box.innerHTML = data.map(v => {
+        const snap = v.snapshot || {};
+        const preview = String(snap.text || snap.title || snap.headline || '').replace(/\s+/g, ' ').slice(0, 140);
+        const canRestore = v.action !== 'delete' && Object.keys(snap).length > 0;
+        return `<div class="notice-item">
+          <div>
+            <span class="notice-date">${esc(String(v.action || '').toUpperCase())} • ${esc(new Date(v.created_at).toLocaleString('en-IN'))} • ${esc(v.actor_email || 'owner')}</span>
+            <strong class="mono" style="font-size:0.85rem;">${esc(v.item_key)}</strong>
+            ${preview ? `<div style="font-size:0.9rem;">${esc(preview)}</div>` : ''}
+          </div>
+          ${canRestore ? `<button type="button" class="btn btn-outline btn-sm" onclick="restoreContentVersion(${Number(v.id)})">Restore to draft</button>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    async function restoreContentVersion(versionId) {
+      if (!siteOwnerFlag || !sb) return notify('Owner sign-in is required.');
+      if (!(await askConfirm('Copy this version into the draft? Nothing goes live until you publish it from Edit this site.', 'Restore'))) return;
+      const { error } = await sb.rpc('site_restore_version', { p_version_id: Number(versionId) });
+      if (error) return notify('Restore failed: ' + error.message);
+      notify('Restored into the draft. Publish it from Edit this site.');
+      await refreshSiteOwner();
+      loadContentHistory();
+    }
+
+    // CBT test questions for a published test (migration 23 adds the save function).
+    function mockEditQuestionHTML(q, opts, ans) {
+      const letters = ['A', 'B', 'C', 'D'];
+      const values = Array.isArray(opts) && opts.length === 4 ? opts : ['', '', '', ''];
+      return `<section class="panel mock-edit-q" style="padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+          <strong class="mock-edit-num">Question</strong>
+          <button type="button" class="btn btn-outline btn-sm" onclick="this.closest('.mock-edit-q').remove(); renumberMockEditQuestions();">Remove</button>
+        </div>
+        <div class="field-group"><label>Question prompt</label><textarea class="input mock-q-text" required maxlength="1000" rows="3">${esc(q || '')}</textarea></div>
+        <div class="grid-2" style="gap:8px;margin-bottom:10px;">
+          ${values.map((v, i) => `<input type="text" class="input mock-q-opt" required maxlength="300" placeholder="Option ${letters[i]}" value="${esc(v)}" />`).join('')}
+        </div>
+        <div class="field-group"><label>Correct option</label><select class="input mock-q-answer">${letters.map((l, i) => `<option value="${i}"${i === Number(ans) ? ' selected' : ''}>Option ${l}</option>`).join('')}</select></div>
+      </section>`;
+    }
+
+    function renumberMockEditQuestions() {
+      document.querySelectorAll('#mock-edit-questions .mock-edit-q').forEach((row, idx) => {
+        const label = row.querySelector('.mock-edit-num');
+        if (label) label.textContent = 'Question ' + (idx + 1);
+      });
+    }
+
+    function addMockEditQuestion() {
+      const box = document.getElementById('mock-edit-questions');
+      if (!box) return;
+      box.insertAdjacentHTML('beforeend', mockEditQuestionHTML('', ['', '', '', ''], 0));
+      renumberMockEditQuestions();
+    }
+
+    async function adminEditMockQuestions(testId) {
+      if (!isUserAdmin() || !sb) return notify('Administrator access required.');
+      const test = dbMocks.find(m => String(m.id) === String(testId));
+      if (!test) return notify('Record not found. Refresh the data and retry.');
+      const { data: key, error } = await sb.from('mock_test_answer_keys').select('answers').eq('test_id', test.id).maybeSingle();
+      if (error) return notify('Answer key could not be loaded: ' + error.message);
+      const answers = Array.isArray(key && key.answers) ? key.answers : [];
+      const questions = Array.isArray(test.questions) ? test.questions : [];
+      const form = document.getElementById('admin-edit-form');
+      form.dataset.mode = 'mock-questions';
+      form.innerHTML = `<input type="hidden" name="record_id" value="${esc(test.id)}" />
+        <div class="field-group"><label for="mq-title">Test title</label><input id="mq-title" name="title" class="input" required minlength="3" maxlength="200" value="${esc(test.title || '')}" /></div>
+        <div class="grid-2" style="gap:10px;">
+          <div class="field-group"><label for="mq-branch">Branch</label><select id="mq-branch" name="branch" class="input">${MOCK_BRANCH_OPTIONS.map(b => `<option value="${esc(b)}"${b === test.branch ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select></div>
+          <div class="field-group"><label for="mq-duration">Duration (minutes)</label><input id="mq-duration" name="duration_mins" type="number" min="1" class="input" required value="${Number(test.duration_mins) || 15}" /></div>
+        </div>
+        <p style="font-size:.8rem;color:var(--text-muted);">Changes apply to everyone who opens this test next. Past attempts keep their own scores.</p>
+        <div id="mock-edit-questions" class="col" style="gap:12px;">${questions.map((q, i) => mockEditQuestionHTML(q.q, q.opts, answers[i])).join('')}</div>
+        <button type="button" class="btn btn-outline" onclick="addMockEditQuestion()">+ Add question</button>
+        <div class="admin-edit-actions"><button type="button" class="btn btn-outline" onclick="closeAdminEdit()">Cancel</button><button type="submit" class="btn btn-primary">Save test</button></div>`;
+      document.getElementById('admin-edit-title').textContent = 'Edit CBT test: ' + (test.title || 'untitled');
+      document.getElementById('admin-edit-overlay').hidden = false;
+      renumberMockEditQuestions();
+    }
+
+    async function saveMockQuestions(event) {
+      event.preventDefault();
+      if (!isUserAdmin() || !sb) return notify('Administrator access and database connection required.');
+      const form = event.currentTarget;
+      const title = form.elements.title.value.trim();
+      const branch = form.elements.branch.value;
+      const duration_mins = Number(form.elements.duration_mins.value);
+      const questions = [...document.querySelectorAll('#mock-edit-questions .mock-edit-q')].map(row => ({
+        q: row.querySelector('.mock-q-text').value.trim(),
+        opts: [...row.querySelectorAll('.mock-q-opt')].map(opt => opt.value.trim()),
+        ans: Number(row.querySelector('.mock-q-answer').value)
+      }));
+      if (title.length < 3 || !Number.isFinite(duration_mins) || duration_mins < 1 || !questions.length || questions.some(q => q.q.length < 3 || q.opts.length !== 4 || q.opts.some(opt => !opt))) {
+        return notify('Complete the title, duration and every question and option. Keep at least one question.');
+      }
+      const testId = form.elements.record_id.value;
+      const test = dbMocks.find(m => String(m.id) === String(testId));
+      const { error } = await sb.rpc('admin_update_mock_test', {
+        p_test_id: testId,
+        p_title: title,
+        p_branch: branch,
+        p_duration_mins: duration_mins,
+        p_max_marks: Number(test && test.max_marks) || Number(portalRules.max_number) || 100,
+        p_questions: questions
+      });
+      if (error) return notify('Save failed: ' + error.message + ' (If this mentions the function, run supabase/sql/23-admin-mock-edit.sql first.)');
+      closeAdminEdit();
+      notify('CBT test saved with ' + questions.length + ' questions.');
+      fetchAllDatabaseTables();
     }
 
     async function loadAdminSubmissions() {
@@ -3876,6 +4270,7 @@
           </div>
           <div style="display:flex; gap:6px;">
             ${s.status !== 'approved' ? `<button type="button" class="btn btn-primary btn-sm" onclick="adminApproveSubmission('${esc(s.id)}', '${esc(s.user_id)}')">Approve (+Coins)</button>` : ''}
+            ${s.status !== 'approved' && s.status !== 'rejected' ? `<button type="button" class="btn btn-outline btn-sm" onclick="adminRejectSubmission('${esc(s.id)}')">Reject</button>` : ''}
             <button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteRow('submissions', '${esc(s.id)}')">Delete</button>
           </div>
         </div>
