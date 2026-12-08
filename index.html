@@ -30,7 +30,7 @@
   <!-- Editorial Engineering Typography: one clean font pair -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -53,54 +53,58 @@
   <style>
     /* High-Contrast WCAG AAA/AA Academic Engineering Palette */
     :root {
-      --bg-canvas: #f8fafc;
-      --bg-surface: #ffffff;
-      --bg-subtle: #f1f5f9;
-      --bg-muted: #e2e8f0;
-      --text-primary: #0f172a;
-      --text-secondary: #334155;
-      --text-muted: #475569;
-      --border-strong: #cbd5e1;
-      --border-subtle: #e2e8f0;
-      --brand: #0f4c81;
-      --brand-hover: #0a355c;
-      --brand-tint: #e0f2fe;
-      --brand-text: #075985;
-      --accent-green: #15803d;
-      --accent-green-bg: #dcfce7;
-      --accent-amber: #b45309;
-      --accent-amber-bg: #fef3c7;
-      --accent-red: #b91c1c;
-      --accent-red-bg: #fee2e2;
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-elevated: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+      --bg-canvas: #F2ECDF;
+      --bg-surface: #FBF8F1;
+      --bg-subtle: #E8DFCB;
+      --bg-muted: #DCD2BA;
+      --text-primary: #1C2320;
+      --text-secondary: #3C4541;
+      --text-muted: #5B6260;
+      --border-strong: #9C9177;
+      --border-subtle: #D8CDB5;
+      --brand: #123D2E;
+      --brand-hover: #0C2C21;
+      --brand-tint: #DCEBE2;
+      --brand-text: #123D2E;
+      --accent-green: #2D6A4F;
+      --accent-green-bg: #DCEBE2;
+      --accent-amber: #8A5410;
+      --accent-amber-bg: #F5E6C4;
+      --accent-red: #A6402A;
+      --accent-red-bg: #F8E0D9;
+      --radius-sm: 0px;
+      --radius-md: 0px;
+      --radius-lg: 0px;
+      --shadow-card: 0 1px 2px rgba(28, 35, 32, 0.05);
+      --shadow-elevated: 0 14px 28px -14px rgba(28, 35, 32, 0.28);
+      --accent: #B5532F;
+      --accent-hover: #9A4424;
     }
 
     [data-theme="dark"] {
-      --bg-canvas: #0b1120;
-      --bg-surface: #111827;
-      --bg-subtle: #1e293b;
-      --bg-muted: #334155;
-      --text-primary: #f8fafc;
-      --text-secondary: #e2e8f0;
-      --text-muted: #94a3b8;
-      --border-strong: #334155;
-      --border-subtle: #1e293b;
-      --brand: #38bdf8;
-      --brand-hover: #7dd3fc;
-      --brand-tint: #0c4a6e;
-      --brand-text: #bae6fd;
-      --accent-green: #4ade80;
-      --accent-green-bg: rgba(21, 128, 61, 0.25);
-      --accent-amber: #fbbf24;
-      --accent-amber-bg: rgba(180, 83, 9, 0.25);
-      --accent-red: #f87171;
-      --accent-red-bg: rgba(185, 28, 28, 0.25);
-      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --shadow-elevated: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+      --bg-canvas: #0E1915;
+      --bg-surface: #142219;
+      --bg-subtle: #1B2D24;
+      --bg-muted: #243A2F;
+      --text-primary: #F2EEE4;
+      --text-secondary: #DCE5DE;
+      --text-muted: #A7B7AD;
+      --border-strong: #46604F;
+      --border-subtle: #243A2F;
+      --brand: #A9D6BE;
+      --brand-hover: #C7E8D5;
+      --brand-tint: #1E3A2E;
+      --brand-text: #C7E8D5;
+      --accent-green: #6FCB97;
+      --accent-green-bg: rgba(111, 203, 151, 0.16);
+      --accent-amber: #F0B45C;
+      --accent-amber-bg: rgba(240, 180, 92, 0.16);
+      --accent-red: #F08C7A;
+      --accent-red-bg: rgba(240, 140, 122, 0.16);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-elevated: 0 14px 28px -14px rgba(0, 0, 0, 0.6);
+      --accent: #E0875F;
+      --accent-hover: #EE9C7A;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -109,19 +113,18 @@
       overflow-x: hidden;
     }
     html, body {
-      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-canvas);
       color: var(--text-primary);
       line-height: 1.55;
       font-size: 16px;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: 72px;
     }
     /* clip (not hidden) on body so body is not a scroll box and sticky header/owner bar keep working */
     body { overflow-x: clip; }
 
     h1, h2, h3, h4, .brand-title {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bitter', Georgia, serif;
       letter-spacing: -0.02em;
       color: var(--text-primary);
     }
@@ -153,7 +156,7 @@
       gap: 6px;
       background-color: var(--accent-green-bg);
       color: var(--accent-green);
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bitter', Georgia, serif;
       font-size: 0.72rem;
       font-weight: 700;
       padding: 2px 8px;
@@ -202,10 +205,9 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      background-color: var(--bg-subtle);
-      padding: 4px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
+      background-color: transparent;
+      padding: 0;
+      border: 0;
     }
     .nav-tab {
       background: transparent;
@@ -225,9 +227,9 @@
     }
     .nav-tab:hover { color: var(--text-primary); }
     .nav-tab.active {
-      background-color: var(--bg-surface);
+      background-color: transparent;
       color: var(--brand);
-      box-shadow: var(--shadow-card);
+      box-shadow: inset 0 -3px 0 var(--accent);
     }
     .nav-tab svg { width: 15px; height: 15px; stroke-width: 2; }
 
@@ -242,10 +244,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 9px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 0.875rem;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 0;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
@@ -271,7 +274,7 @@
       background-color: var(--accent-red);
       color: #ffffff;
     }
-    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 0.82rem; }
 
     /* Views */
     .workspace-view { display: none; padding: 28px 0 48px; }
@@ -280,16 +283,19 @@
     /* Hero Section with Real Engineering Photography */
     .hero-card {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 32px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 36px;
-      box-shadow: var(--shadow-card);
-      margin-bottom: 32px;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 56px;
+      background-color: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border-strong);
+      padding: 40px 0 56px;
+      box-shadow: none;
+      margin-bottom: 48px;
       align-items: center;
     }
+    .hero-card .btn-primary { background-color: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+    .hero-card .btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); }
+    [data-theme="dark"] .hero-card .btn-primary { color: #1A0F0A; }
     .eyebrow-tag {
       display: inline-block;
       background-color: var(--brand-tint);
@@ -303,9 +309,10 @@
       text-transform: uppercase;
     }
     .hero-card h1 {
-      font-size: 2.25rem;
-      line-height: 1.18;
-      margin-bottom: 14px;
+      font-size: 3.8rem;
+      line-height: 1.04;
+      margin-bottom: 20px;
+      color: var(--brand);
     }
     .hero-card p {
       color: var(--text-secondary);
@@ -319,33 +326,19 @@
       gap: 12px;
       align-items: center;
     }
-    .hero-photo-frame {
-      position: relative;
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      height: 320px;
-      border: 1px solid var(--border-subtle);
-      background-color: var(--bg-subtle);
-    }
-    .hero-photo-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .photo-caption {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      background: linear-gradient(to top, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.4), transparent);
-      color: #ffffff;
-      padding: 24px 18px 14px;
-      font-size: 0.82rem;
-    }
+    .study-path { background-color: #123D2E; color: #F2EEE4; padding: 36px; }
+    .study-path h3 { font-size: 1.5rem; color: #F2EEE4; margin-bottom: 18px; }
+    .study-path ol { list-style: none; counter-reset: step; }
+    .study-path li { display: grid; grid-template-columns: 52px 1fr; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid rgba(242, 238, 228, 0.18); font-size: 1rem; line-height: 1.45; color: #E4EDE7; }
+    .study-path li:first-child { border-top: 0; }
+    .study-path li::before { counter-increment: step; content: counter(step, decimal-leading-zero); display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; background-color: #A9D6BE; color: #123D2E; font-family: 'Bitter', Georgia, serif; font-size: 1.05rem; font-weight: 700; }
 
     /* Layout Grids */
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
     .split-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; }
+    .split-grid > .panel { border-top: 4px solid var(--brand); }
 
     .section-head {
       display: flex;
@@ -358,36 +351,47 @@
     .section-head h2 { font-size: 1.4rem; }
     .section-head p { font-size: 0.875rem; color: var(--text-muted); }
 
-    /* Department Cards with Real Photos */
+    /* Departments: typographic columns on a full-width forest band */
+    .dept-band {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      margin-bottom: 56px;
+      padding: 80px max(20px, calc(50vw - 600px)) 88px;
+      background-color: #123D2E;
+      color: #F2EEE4;
+    }
+    .dept-band .section-head h2 { color: #F2EEE4; }
+    .dept-band .section-head p { color: #B9D3C4; }
+    .dept-band .grid-4 { gap: 0; border-top: 1px solid rgba(242, 238, 228, 0.25); }
     .dept-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 300px;
+      padding: 28px 24px 28px 0;
+      background-color: transparent;
+      border: 0;
+      border-right: 1px solid rgba(242, 238, 228, 0.12);
+      border-radius: 0;
       cursor: pointer;
-      transition: border-color 0.15s, transform 0.15s;
-      box-shadow: var(--shadow-card);
+      transition: background-color 0.15s;
+      box-shadow: none;
     }
-    .dept-card:hover {
-      border-color: var(--brand);
-      transform: translateY(-2px);
+    .dept-card:last-child { border-right: 0; }
+    .dept-card:hover { background-color: rgba(242, 238, 228, 0.05); }
+    .dept-code { font-family: 'Bitter', Georgia, serif; font-size: 3.5rem; font-weight: 700; line-height: 1; color: #A9D6BE; }
+    .dept-body { margin-top: auto; padding: 0; }
+    .dept-body h3 { font-size: 1.35rem; margin-bottom: 8px; color: #F2EEE4; }
+    .dept-body p { font-size: 0.93rem; color: #C9DDD0; line-height: 1.55; }
+    @media (max-width: 980px) {
+      .dept-band .grid-4 { grid-template-columns: 1fr 1fr; }
+      .dept-card:nth-child(2n) { border-right: 0; }
     }
-    .dept-img { height: 140px; position: relative; background-color: var(--bg-subtle); }
-    .dept-img img { width: 100%; height: 100%; object-fit: cover; }
-    .dept-code {
-      position: absolute;
-      top: 10px; left: 10px;
-      background-color: rgba(15, 23, 42, 0.85);
-      color: #ffffff;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 4px;
+    @media (max-width: 520px) {
+      .dept-band .grid-4 { grid-template-columns: 1fr; }
+      .dept-card { min-height: 0; border-right: 0; padding-right: 0; border-bottom: 1px solid rgba(242, 238, 228, 0.12); }
     }
-    .dept-body { padding: 16px; }
-    .dept-body h3 { font-size: 1rem; margin-bottom: 4px; }
-    .dept-body p { font-size: 0.82rem; color: var(--text-muted); }
 
     /* Surface Panel & Empty States */
     .panel {
@@ -487,7 +491,7 @@
       justify-content: center;
       background: var(--brand-tint);
       color: var(--brand-text);
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bitter', Georgia, serif;
       font-size: 1rem;
       font-weight: 700;
       object-fit: initial;
@@ -629,12 +633,14 @@
     .legal-article ul { padding-left: 20px; }
 
     footer {
-      border-top: 1px solid var(--border-subtle);
-      background-color: var(--bg-surface);
-      padding: 36px 0 28px;
-      font-size: 0.85rem;
-      color: var(--text-muted);
+      background-color: #0C2C21;
+      padding: 56px 0 40px;
+      font-size: 0.9rem;
+      color: #B9D3C4;
     }
+    footer strong { color: #F2EEE4; }
+    footer a { color: #F2EEE4; }
+    footer .footer-copy { border-top-color: rgba(242, 238, 228, 0.16); color: #9DB9A9; }
 
     @media (max-width: 980px) {
       .hero-card, .split-grid, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
@@ -644,6 +650,7 @@
     /* Below 1240px the header tabs move to the bottom bar, the header is no longer sticky,
        and the owner bar (above it) stays pinned at the top. */
     @media (max-width: 1239px) {
+      body { padding-bottom: 72px; }
       header { position: relative; top: auto; }
       .desktop-nav { display: none; }
       .mobile-nav { display: flex; }
@@ -708,7 +715,7 @@
     .notice-item:hover { border-left-color: var(--brand-hover); background-color: var(--bg-subtle); }
     .faq details { border-bottom: 1px solid var(--border-subtle); padding: 14px 0; }
     .faq details:last-child { border-bottom: none; }
-    .faq summary { cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+    .faq summary { cursor: pointer; font-family: 'Bitter', Georgia, serif; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
     .faq summary::-webkit-details-marker { display: none; }
     .faq summary::after { content: '+'; color: var(--text-muted); font-size: 1.2rem; line-height: 1; }
     .faq details[open] summary::after { content: '\2212'; }
@@ -995,13 +1002,15 @@
           </div>
         </div>
 
-        <div class="hero-photo-frame">
-          <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80" alt="Electrical Engineering Laboratory Instrumentation and Circuit Testing" fetchpriority="high" />
-          <div class="photo-caption">
-            <strong style="display:block; font-size:0.95rem;" data-cms="hero.caption" data-cms-label="Photo caption">Diploma and Junior Engineer exam prep</strong>
-            <span>Notes for Machines, Power Systems, Switchgear, Surveying, Mechanics and CS.</span>
-          </div>
-        </div>
+        <aside class="study-path" aria-label="How to use the portal">
+          <h3>Study path</h3>
+          <ol>
+            <li><span>Pick your branch and open the semester notes</span></li>
+            <li><span>Read the previous year papers for your subject</span></li>
+            <li><span>Solve timed CBT practice sets</span></li>
+            <li><span>Ask doubts and follow Administrator notices</span></li>
+          </ol>
+        </aside>
       </section>
 
       <!-- Brand banner: channel artwork without the state emblem and the YouTube row -->
@@ -1010,7 +1019,7 @@
       </figure>
 
       <!-- Engineering Departments (Real Photography) -->
-      <section style="margin-bottom:36px;">
+      <section class="dept-band">
         <div class="section-head">
           <div>
             <h2 data-i18n="Engineering Departments">Engineering Departments</h2>
@@ -1020,10 +1029,7 @@
 
         <div class="grid-4">
           <article class="dept-card" onclick="openDepartmentLibrary('Electrical Engineering')">
-            <div class="dept-img">
-              <img src="https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=600&q=80" alt="Electrical Engineering Substation and Control Gear" loading="lazy" />
-              <span class="dept-code">EE</span>
-            </div>
+            <span class="dept-code">EE</span>
             <div class="dept-body">
               <h3 data-cms="dept.EE.name" data-cms-label="Department name">Electrical Engineering</h3>
               <p data-cms="dept.EE.desc" data-cms-label="Department description">Electrical Machines, Power Systems, UEE, Switchgear & UPPCL JE</p>
@@ -1031,10 +1037,7 @@
           </article>
 
           <article class="dept-card" onclick="openDepartmentLibrary('Mechanical Engineering')">
-            <div class="dept-img">
-              <img src="https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&w=600&q=80" alt="Mechanical Engineering Precision Machining" loading="lazy" />
-              <span class="dept-code">ME</span>
-            </div>
+            <span class="dept-code">ME</span>
             <div class="dept-body">
               <h3 data-cms="dept.ME.name" data-cms-label="Department name">Mechanical Engineering</h3>
               <p data-cms="dept.ME.desc" data-cms-label="Department description">Thermodynamics, Fluid Mechanics, Theory of Machines & CAD</p>
@@ -1042,10 +1045,7 @@
           </article>
 
           <article class="dept-card" onclick="openDepartmentLibrary('Civil Engineering')">
-            <div class="dept-img">
-              <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=600&q=80" alt="Civil Engineering Structural Design and Surveying" loading="lazy" />
-              <span class="dept-code">CE</span>
-            </div>
+            <span class="dept-code">CE</span>
             <div class="dept-body">
               <h3 data-cms="dept.CE.name" data-cms-label="Department name">Civil Engineering</h3>
               <p data-cms="dept.CE.desc" data-cms-label="Department description">Surveying, Concrete Technology, Soil Mechanics & Estimating</p>
@@ -1053,10 +1053,7 @@
           </article>
 
           <article class="dept-card" onclick="openDepartmentLibrary('Computer Science')">
-            <div class="dept-img">
-              <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80" alt="Computer Science Programming Workstation" loading="lazy" />
-              <span class="dept-code">CS / IT</span>
-            </div>
+            <span class="dept-code">CS / IT</span>
             <div class="dept-body">
               <h3 data-cms="dept.CS.name" data-cms-label="Department name">Computer Science & IT</h3>
               <p data-cms="dept.CS.desc" data-cms-label="Department description">Data Structures, DBMS, Operating Systems, Networks & Web</p>
@@ -1401,7 +1398,7 @@
 
       <!-- 1. Dynamic Thresholds & Numbers Configuration (site_settings) -->
       <details class="panel admin-section" style="margin-bottom:24px; border-left:4px solid var(--brand);">
-        <summary><h3 style="margin-bottom:6px;">1. Dynamic Study Hours, Max Coins & Number Thresholds (`site_settings`)</h3></summary>
+        <summary><h3 style="margin-bottom:6px;">1. Dynamic Study Hours, Max Coins & Number Thresholds (site_settings)</h3></summary>
         <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Customize how many hours of active study are required to unlock the hidden badge & form, maximum coin limits, CBT rewards, and custom badge title.</p>
         <form onsubmit="adminSaveSettings(event)" class="grid-3">
           <div class="field-group">
@@ -1436,7 +1433,7 @@
 
       <!-- 2. Student Account Override Controller (Edit Study Hours, Coins, Unlock Badge, Ban) -->
       <details class="panel admin-section" style="margin-bottom:24px;">
-        <summary><h3 style="margin-bottom:6px;">2. Student Account Override & Moderation (`profiles`)</h3></summary>
+        <summary><h3 style="margin-bottom:6px;">2. Student Account Override & Moderation (profiles)</h3></summary>
         <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Edit any student's verified study hours, coins balance, manually unlock/lock their hidden badge & form, or suspend spam accounts.</p>
         <form onsubmit="adminUpdateStudentProfile(event)" class="grid-4">
           <div class="field-group">
@@ -1472,7 +1469,7 @@
         
         <!-- Publish Study Resource -->
         <details class="panel admin-section">
-          <summary><h3 style="margin-bottom:12px;">3. Publish Study Material (`resources`)</h3></summary>
+          <summary><h3 style="margin-bottom:12px;">3. Publish Study Material (resources)</h3></summary>
           <form onsubmit="adminAddResource(event)">
             <div class="field-group">
               <label>Resource Title</label>
@@ -1518,7 +1515,7 @@
 
         <!-- Publish CBT Mock Test -->
         <details class="panel admin-section">
-          <summary><h3 style="margin-bottom:12px;">4. Create CBT Mock Test (`mock_tests`)</h3></summary>
+          <summary><h3 style="margin-bottom:12px;">4. Create CBT Mock Test (mock_tests)</h3></summary>
           <form onsubmit="adminAddMockTest(event)">
             <div class="field-group">
               <label>Mock Test Title</label>
@@ -1556,7 +1553,7 @@
       <!-- 4. Publish Notice & Hall of Fame Topper -->
       <div class="grid-2" style="margin-bottom:24px;">
         <details class="panel admin-section">
-          <summary><h3 style="margin-bottom:12px;">5. Publish Official Notice (`notices`)</h3></summary>
+          <summary><h3 style="margin-bottom:12px;">5. Publish Official Notice (notices)</h3></summary>
           <form onsubmit="adminAddNotice(event)">
             <div class="field-group">
               <label>Notice Headline</label>
@@ -1571,7 +1568,7 @@
         </details>
 
         <details class="panel admin-section">
-          <summary><h3 style="margin-bottom:12px;">6. Add Hall of Fame Topper (`toppers`)</h3></summary>
+          <summary><h3 style="margin-bottom:12px;">6. Add Hall of Fame Topper (toppers)</h3></summary>
           <form onsubmit="adminAddTopper(event)">
             <div class="grid-2" style="gap:10px;">
               <div class="field-group">
@@ -1600,13 +1597,13 @@
 
       <!-- 5. Student Submissions & Secret Badge Claims Manager -->
       <details class="panel admin-section">
-        <summary><h3>7. Student Submissions & Badge Claims Queue (`submissions`)</h3></summary><div class="admin-tools"><p>Approve student notes or secret badge claims to credit reward coins, or delete entries</p><button type="button" class="btn btn-outline btn-sm" onclick="loadAdminSubmissions()">Refresh Queue</button></div>
+        <summary><h3>7. Student Submissions & Badge Claims Queue (submissions)</h3></summary><div class="admin-tools"><p>Approve student notes or secret badge claims to credit reward coins, or delete entries</p><button type="button" class="btn btn-outline btn-sm" onclick="loadAdminSubmissions()">Refresh Queue</button></div>
         <div id="admin-submissions-list" style="display:flex; flex-direction:column; gap:10px;"></div>
       </details>
 
       <!-- 8. Admin action log (read-only; RLS limits it to admins) -->
       <details class="panel admin-section">
-        <summary><h3>8. Admin Action Log (`admin_audit_log`)</h3></summary><div class="admin-tools"><p>Read-only record of admin changes to coins, admin status, bans, study time, submissions and content</p><button type="button" class="btn btn-outline btn-sm" onclick="loadAdminAuditLog()">Refresh Log</button></div>
+        <summary><h3>8. Admin Action Log (admin_audit_log)</h3></summary><div class="admin-tools"><p>Read-only record of admin changes to coins, admin status, bans, study time, submissions and content</p><button type="button" class="btn btn-outline btn-sm" onclick="loadAdminAuditLog()">Refresh Log</button></div>
         <div id="admin-audit-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       </details>
 
@@ -1626,14 +1623,14 @@
       </details>
 
         <details class="panel admin-section" ontoggle="if (this.open) loadContactMessages()">
-          <summary><h3>11. Contact form messages (`contact_messages`)</h3></summary>
+          <summary><h3>11. Contact form messages (contact_messages)</h3></summary>
           <div class="admin-tools">
             <p>Messages sent from the contact form at the bottom of the site. Only you can see them. Reply from your own email.</p>
             <div id="contact-admin-list"></div>
           </div>
         </details>
         <details class="panel admin-section" ontoggle="if (this.open) loadBannerAdmin()">
-          <summary><h3>12. Banners and offers (`site_items`, kind banner)</h3></summary>
+          <summary><h3>12. Banners and offers (site_items, kind banner)</h3></summary>
           <div class="admin-tools">
             <p>Banners show under the header (strip) or as a popup once per visit. Add or edit them on the student page with Add banner, or from this list.</p>
             <div id="banner-admin-list" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -1816,7 +1813,7 @@
       <div class="footer-brand">
         <img class="footer-logo" src="/icon-192.png" alt="" width="44" height="44" loading="lazy" />
         <div>
-        <strong style="color:var(--text-primary);">NiyuktiPoints</strong><br />
+        <strong>NiyuktiPoints</strong><br />
         <span data-cms="footer.about" data-cms-label="Footer text">Study portal for BTEUP diploma and Junior Engineer exam candidates.</span><br />
         <a href="#contact" onclick="goToContact(); return false;">Contact form</a>
         </div>
