@@ -1615,8 +1615,14 @@
             <div id="contact-admin-list"></div>
           </div>
         </details>
+        <details class="panel admin-section">
+          <summary><h3 style="margin-bottom:12px;">12. Manage content: edit, show or hide, delete</h3></summary>
+          <div class="admin-tools"><p>Every notice, Hall of Fame entry, study material and CBT test is listed here, including hidden ones. Hide keeps a record off the public site without deleting it. Delete is permanent.</p></div>
+          <div id="admin-manage-list" class="notice-list"><div class="empty-state">Loading records...</div></div>
+        </details>
+
         <details class="panel admin-section" ontoggle="if (this.open) loadBannerAdmin()">
-          <summary><h3>12. Banners and offers (site_items, kind banner)</h3></summary>
+          <summary><h3>13. Banners and offers (site_items, kind banner)</h3></summary>
           <div class="admin-tools">
             <p>Banners show under the header (strip) or as a popup once per visit. Add or edit them on the student page with Add banner, or from this list.</p>
             <div id="banner-admin-list" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -1814,6 +1820,8 @@
     let dbResources = [];
     let dbMocks = [];
     let dbToppers = [];
+    // Hidden rows stay in the database. The public site shows rows whose flag is not false.
+    const shownRows = (rows, flag) => (rows || []).filter(row => row[flag] !== false);
     let dbDoubts = [];
     let dbReviews = [];
 
@@ -2422,7 +2430,7 @@
         fields: [page.title, page.words],
         action: () => switchWorkspace(page.view)
       }));
-      dbResources.forEach((r) => items.push({
+      shownRows(dbResources, 'is_active').forEach((r) => items.push({
         title: r.title || 'Study material',
         meta: ['Study material', r.branch, r.semester].filter(Boolean).join(' / '),
         fields: [r.title, r.branch, r.semester],
@@ -2432,7 +2440,7 @@
           renderResourcesGrid();
         }
       }));
-      dbNotices.forEach((n) => items.push({
+      shownRows(dbNotices, 'is_active').forEach((n) => items.push({
         title: n.title || n.content || 'Notice',
         meta: 'Notice',
         fields: [n.title, n.content, n.category],
@@ -2954,6 +2962,7 @@
       const { data: toppers, error: toppersError } = await sb.from('toppers').select('*').order('created_at', { ascending: false });
       if (toppersError) showLoadError('overview-toppers-list', 'Hall of Fame could not be loaded. Refresh the page to try again.');
       else { dbToppers = toppers || []; renderToppersSection(); }
+      renderAdminManage();
 
       // 6. Doubts & Live Chat
       const { data: doubts, error: doubtsError } = await sb.from('doubts').select('*').order('created_at', { ascending: false }).limit(200);
@@ -2971,12 +2980,13 @@
 
     function renderNoticesList() {
       const box = document.getElementById('overview-notices-list');
-      if (!dbNotices.length) {
+      const visibleNotices = shownRows(dbNotices, 'is_active');
+      if (!visibleNotices.length) {
         box.innerHTML = `<li class="empty-state">No notices published yet.</li>`;
         return;
       }
       const adminMode = isUserAdmin();
-      box.innerHTML = dbNotices.map(n => {
+      box.innerHTML = visibleNotices.map(n => {
         const dateStr = n.updated_at ? new Date(n.updated_at).toLocaleDateString('en-IN') : '';
         const safeHref = cleanURL(n.link || n.url);
         return `
@@ -2994,12 +3004,13 @@
 
     function renderToppersSection() {
       const box = document.getElementById('overview-toppers-list');
-      if (!dbToppers.length) {
+      const visibleToppers = shownRows(dbToppers, 'is_approved');
+      if (!visibleToppers.length) {
         box.innerHTML = `<div class="empty-state">No Hall of Fame records added yet.</div>`;
         return;
       }
       const adminMode = isUserAdmin();
-      box.innerHTML = dbToppers.map(t => {
+      box.innerHTML = visibleToppers.map(t => {
         const avatar = cleanURL(t.photo);
         const initials = (String(t.name || 'Student').trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase()) || 'S';
         return `
@@ -3029,7 +3040,7 @@
       const b = document.getElementById('lib-branch-select').value;
       const s = document.getElementById('lib-sem-select').value;
 
-      const filtered = dbResources.filter(r => {
+      const filtered = shownRows(dbResources, 'is_active').filter(r => {
         const matchQ = !q
           || (r.title || '').toLowerCase().includes(q)
           || (r.branch || '').toLowerCase().includes(q)
@@ -3040,7 +3051,7 @@
       });
 
       const countEl = document.getElementById('lib-result-count');
-      if (countEl) countEl.textContent = `Showing ${filtered.length} of ${dbResources.length} materials`;
+      if (countEl) countEl.textContent = `Showing ${filtered.length} of ${shownRows(dbResources, 'is_active').length} materials`;
 
       if (!filtered.length) {
         grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No study materials found in the database for this filter.</div>`;
@@ -3084,12 +3095,13 @@
 
     function renderMocksGrid() {
       const grid = document.getElementById('cbt-tests-grid');
-      if (!dbMocks.length) {
+      const visibleMocks = shownRows(dbMocks, 'is_active');
+      if (!visibleMocks.length) {
         grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No CBT mock tests have been published yet. Administrator can create tests from Admin Studio.</div>`;
         return;
       }
       const adminMode = isUserAdmin();
-      grid.innerHTML = dbMocks.map(m => {
+      grid.innerHTML = visibleMocks.map(m => {
         const qCount = Array.isArray(m.questions) ? m.questions.length : 0;
         return `
           <article class="panel" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
@@ -3809,6 +3821,42 @@
         fetchAllDatabaseTables();
         if (tableName === 'submissions') loadAdminSubmissions();
       }
+    }
+
+    // Admin Manage list: every record, hidden ones included, with edit, show or hide, and delete.
+    function renderAdminManage() {
+      const box = document.getElementById('admin-manage-list');
+      if (!box || !isUserAdmin()) return;
+      const groups = [
+        { table: 'notices', label: 'Notices', rows: dbNotices, flag: 'is_active', title: r => r.title || 'Untitled notice' },
+        { table: 'toppers', label: 'Hall of Fame', rows: dbToppers, flag: 'is_approved', title: r => [r.name || r.full_name || 'Student', r.score].filter(Boolean).join(' · ') },
+        { table: 'resources', label: 'Study material', rows: dbResources, flag: 'is_active', title: r => [r.title || 'Untitled', r.branch, r.semester].filter(Boolean).join(' · ') },
+        { table: 'mock_tests', label: 'CBT tests', rows: dbMocks, flag: 'is_active', title: r => r.title || 'Untitled test' }
+      ];
+      box.innerHTML = groups.map(g => {
+        const heading = `<p class="notice-date" style="margin:14px 0 6px;">${esc(g.label)} (${g.rows.length})</p>`;
+        if (!g.rows.length) return heading + `<div class="empty-state">No ${esc(g.label.toLowerCase())} yet.</div>`;
+        return heading + g.rows.map(r => {
+          const on = r[g.flag] !== false;
+          const id = esc(String(r.id));
+          return `<div class="notice-item">
+            <div><span class="notice-date">${on ? 'VISIBLE' : 'HIDDEN FROM SITE'}</span><strong>${esc(g.title(r))}</strong></div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="adminEditRow('${g.table}', '${id}')">Edit</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="adminToggleRow('${g.table}', '${id}', '${g.flag}', ${!on})">${on ? 'Hide' : 'Show'}</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteRow('${g.table}', '${id}')">Delete</button>
+            </div>
+          </div>`;
+        }).join('');
+      }).join('');
+    }
+
+    async function adminToggleRow(tableName, rowId, field, value) {
+      if (!isUserAdmin() || !sb) return notify('Administrator access required.');
+      const { error } = await sb.from(tableName).update({ [field]: value }).eq('id', rowId);
+      if (error) return notify('Update failed: ' + error.message);
+      notify(value ? 'Shown on the site.' : 'Hidden from the site. The record is kept.');
+      await fetchAllDatabaseTables();
     }
 
     async function loadAdminSubmissions() {
