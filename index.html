@@ -411,9 +411,10 @@
     .dept-more-btn { min-height: 48px; padding: 0 28px; font-family: inherit; font-size: 1rem; font-weight: 700; color: #F2EEE4; background-color: transparent; border: 1.5px solid #A9D6BE; border-radius: 0; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
     .dept-more-btn:hover { background-color: #A9D6BE; color: #123D2E; }
     .dept-more-btn:focus-visible { outline: 2px solid #A9D6BE; outline-offset: 3px; }
-    @media (min-width: 981px) {
-      .dept-card:nth-child(n+5) { border-top: 1px solid rgba(242, 238, 228, 0.12); }
-    }
+    .dept-branch-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 820px; margin: 24px auto 0; }
+    .dept-branch-list[hidden] { display: none; }
+    .dept-branch-link { min-height: 44px; padding: 0 18px; font-family: inherit; font-size: 0.95rem; color: #F2EEE4; background-color: transparent; border: 1px solid rgba(169, 214, 190, 0.6); border-radius: 0; cursor: pointer; }
+    .dept-branch-link:hover, .dept-branch-link:focus-visible { background-color: #A9D6BE; color: #123D2E; outline: none; }
     .dept-card:hover { background-color: rgba(242, 238, 228, 0.05); }
     .dept-code { font-family: 'Bitter', Georgia, serif; font-size: 3.5rem; font-weight: 700; line-height: 1; color: #A9D6BE; }
     .dept-body { margin-top: 0; padding: 0; }
@@ -1061,9 +1062,10 @@
             </div>
           <span class="dept-foot">Open library <span class="dept-arrow" aria-hidden="true">&rarr;</span></span></article>
         </div>
-        <div class="dept-more" id="dept-more" hidden>
-          <button type="button" class="dept-more-btn" id="dept-more-btn" onclick="toggleDeptGrid()" aria-controls="dept-grid" aria-expanded="false">More branches</button>
+        <div class="dept-more" id="dept-more">
+          <button type="button" class="dept-more-btn" id="dept-more-btn" onclick="toggleDeptBranchList()" aria-controls="dept-branch-list" aria-expanded="false">More branches</button>
         </div>
+        <div class="dept-branch-list" id="dept-branch-list" hidden></div>
       </section>
 
       <!-- Notices and Hall of Fame: two panels -->
@@ -1645,7 +1647,7 @@
           <div class="admin-tools">
             <p>Questions and answers in the FAQ at the bottom of the home page. Hide keeps an item saved without showing it. Use Order to set the sequence (0 shows first).</p>
           </div>
-          <form onsubmit="adminAddFaq(event)" class="grid-2" style="gap:10px; margin-bottom:16px;">
+          <form id="faq-add-form" onsubmit="adminAddFaq(event)" class="grid-2" style="gap:10px; margin-bottom:16px;">
             <div class="field-group" style="grid-column:1 / -1;">
               <label for="adm-faq-q">Question</label>
               <input type="text" id="adm-faq-q" class="input" required minlength="3" maxlength="300" placeholder="e.g., How do I earn coins?" />
@@ -1670,7 +1672,7 @@
           <div class="admin-tools">
             <p>The department cards on the home page. Each card opens the study library for its branch. The image is optional: JPG, PNG or WebP, 2 MB at most.</p>
           </div>
-          <form onsubmit="adminAddDepartment(event)" class="grid-2" style="gap:10px; margin-bottom:16px;">
+          <form id="dept-add-form" onsubmit="adminAddDepartment(event)" class="grid-2" style="gap:10px; margin-bottom:16px;">
             <div class="field-group">
               <label for="adm-dept-code">Short code (e.g., EE, CS / IT)</label>
               <input type="text" id="adm-dept-code" class="input" required maxlength="12" />
@@ -3571,7 +3573,7 @@
       const form=document.getElementById('admin-edit-form');
       delete form.dataset.mode;
       const inputs=allowed.map(field=>{
-        const id='admin-edit-'+field.key;
+        const id='admin-edit-field-'+field.key;
         const label='<label for="'+id+'">'+esc(field.label)+'</label>';
         const value=field.key==='link'&&tableName==='notices'?(record.link||record.url||''):(record[field.key]??'');
         const req=field.required?' required':'';
@@ -4033,7 +4035,15 @@
       }).join('');
     }
 
+    // Add forms stay disabled until their table has loaded, so a click never fails with a raw database error.
+    function setAdminFormReady(formId, ready) {
+      const form = document.getElementById(formId);
+      if (!form) return;
+      form.querySelectorAll('input, textarea, select, button').forEach(el => { el.disabled = !ready; });
+    }
+
     function renderAdminFaq() {
+      setAdminFormReady('faq-add-form', faqLoaded);
       renderAdminRowList('admin-faq-list', 'faq_items', faqLoaded ? dbFaq : null,
         r => r.question || 'Untitled question',
         'No FAQ items yet. Add the first one above.',
@@ -4041,6 +4051,7 @@
     }
 
     function renderAdminDepartments() {
+      setAdminFormReady('dept-add-form', departmentsLoaded);
       const orderInput = document.getElementById('adm-dept-order');
       if (orderInput && departmentsLoaded) {
         orderInput.value = String(Math.max(0, ...dbDepartments.map(d => Number(d.sort_order) || 0)) + 1);
@@ -4109,7 +4120,6 @@
     // Branch names: the four built-in engineering branches plus any branch an admin adds from a department row.
     const DEFAULT_BRANCHES = ['Electrical Engineering', 'Mechanical Engineering', 'Civil Engineering', 'Computer Science'];
     const DEPT_PREVIEW_COUNT = 4;
-    let deptGridExpanded = false;
 
     function knownBranches() {
       const names = [...DEFAULT_BRANCHES];
@@ -4143,30 +4153,38 @@
       fillBranchSelect('adm-mock-branch', [...branches, { value: 'Common / All', label: 'Common / All' }]);
       const list = document.getElementById('branch-options');
       if (list) list.innerHTML = knownBranches().map(b => `<option value="${esc(b)}"></option>`).join('');
+      renderBranchList();
     }
 
-    function toggleDeptGrid() {
-      deptGridExpanded = !deptGridExpanded;
-      renderPublicDepartments();
+    // Home page: the first four visible departments are cards. "More branches" always shows, and opens the full branch list.
+    function renderBranchList() {
+      const list = document.getElementById('dept-branch-list');
+      if (!list) return;
+      const names = [...knownBranches(), 'Common / All'];
+      list.innerHTML = names.map(b => `<button type="button" class="dept-branch-link" data-branch="${esc(b)}">${esc(b === 'Common / All' ? 'Common (1st Year)' : b)}</button>`).join('');
+    }
+
+    function toggleDeptBranchList() {
+      const list = document.getElementById('dept-branch-list');
+      const btn = document.getElementById('dept-more-btn');
+      if (!list) return;
+      renderBranchList();
+      list.hidden = !list.hidden;
+      if (btn) {
+        btn.textContent = list.hidden ? 'More branches' : 'Hide branch list';
+        btn.setAttribute('aria-expanded', String(!list.hidden));
+      }
     }
 
     function renderPublicDepartments() {
       const grid = document.getElementById('dept-grid');
-      const moreBox = document.getElementById('dept-more');
-      const moreBtn = document.getElementById('dept-more-btn');
       if (!departmentsLoaded || !grid) return;
       const rows = shownRows(dbDepartments, 'is_active');
       if (!rows.length) {
         grid.innerHTML = '<p class="empty-state" style="grid-column:1 / -1;">Departments will appear here soon.</p>';
-        if (moreBox) moreBox.hidden = true;
         return;
       }
-      const visible = deptGridExpanded ? rows : rows.slice(0, DEPT_PREVIEW_COUNT);
-      if (moreBox) moreBox.hidden = rows.length <= DEPT_PREVIEW_COUNT;
-      if (moreBtn) {
-        moreBtn.textContent = deptGridExpanded ? 'Show fewer branches' : 'More branches';
-        moreBtn.setAttribute('aria-expanded', String(deptGridExpanded));
-      }
+      const visible = rows.slice(0, DEPT_PREVIEW_COUNT);
       grid.innerHTML = visible.map(d => {
         const img = cleanURL(d.image_url);
         return `<article class="dept-card" role="button" tabindex="0" data-branch="${esc(d.library_branch)}">
@@ -4182,8 +4200,8 @@
     }
 
     document.addEventListener('click', (event) => {
-      const card = event.target.closest && event.target.closest('#dept-grid .dept-card[data-branch]');
-      if (card) openDepartmentLibrary(card.dataset.branch);
+      const link = event.target.closest && event.target.closest('#dept-branch-list [data-branch], #dept-grid .dept-card[data-branch]');
+      if (link) openDepartmentLibrary(link.dataset.branch);
     });
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -4572,6 +4590,7 @@
       initLanguage();
       initTheme();
       initPageChrome();
+      renderBranchList();
       setLoadingState();
       if (!localStorage.getItem('np_cookie_consent_v2')) {
         document.getElementById('cookie-consent-box').style.display = 'block';
