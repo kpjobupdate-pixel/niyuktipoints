@@ -16,9 +16,7 @@ create table if not exists public.departments (
   id uuid primary key default gen_random_uuid(),
   code text not null check (char_length(code) between 1 and 12),
   title text not null check (char_length(title) between 3 and 80),
-  library_branch text not null check (library_branch in (
-    'Electrical Engineering', 'Mechanical Engineering', 'Civil Engineering', 'Computer Science'
-  )),
+  library_branch text not null check (char_length(library_branch) between 3 and 60),
   description text not null check (char_length(description) between 3 and 300),
   image_url text,
   sort_order integer not null default 0 check (sort_order between 0 and 999),
