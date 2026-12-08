@@ -2936,7 +2936,7 @@
       }
 
       // 2. Notices
-      const { data: notices, error: noticesError } = await sb.from('notices').select('*').order('created_at', { ascending: false });
+      const { data: notices, error: noticesError } = await sb.from('notices').select('*').order('updated_at', { ascending: false });
       if (noticesError) showLoadError('overview-notices-list', 'Notices could not be loaded. Refresh the page to try again.');
       else { dbNotices = notices || []; renderNoticesList(); }
 
@@ -2977,7 +2977,7 @@
       }
       const adminMode = isUserAdmin();
       box.innerHTML = dbNotices.map(n => {
-        const dateStr = n.created_at ? new Date(n.created_at).toLocaleDateString('en-IN') : '';
+        const dateStr = n.updated_at ? new Date(n.updated_at).toLocaleDateString('en-IN') : '';
         const safeHref = cleanURL(n.link || n.url);
         return `
           <li class="notice-item">
@@ -3210,7 +3210,7 @@
           renderCommunityFeeds();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'notices' }, async () => {
-          const { data } = await sb.from('notices').select('*').order('created_at', { ascending: false });
+          const { data } = await sb.from('notices').select('*').order('updated_at', { ascending: false });
           dbNotices = data || [];
           renderNoticesList();
         })
