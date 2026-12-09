@@ -430,6 +430,9 @@
     .dept-img { display: block; width: 100%; height: 120px; object-fit: cover; margin: auto 0 18px; }
     .dept-img + .dept-foot { margin-top: 0; }
     .dept-card[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    /* Edit buttons above the department cards: shown to administrators, and to the owner in edit mode. */
+    .dept-edit-bar { display: none; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    body.is-admin .dept-edit-bar, body.cms-editing .dept-edit-bar { display: flex; }
     @media (max-width: 980px) {
       .dept-band .grid-4 { grid-template-columns: 1fr 1fr; }
       .dept-card:nth-child(2n) { border-right: 0; }
@@ -984,6 +987,20 @@
     </form>
   </dialog>
 
+  <!-- Reject reason dialog: the reason is saved on the submission and shown to the student -->
+  <dialog id="reject-dialog" class="site-dialog" aria-labelledby="reject-title" aria-describedby="reject-hint">
+    <form method="dialog" class="site-dialog-inner">
+      <h2 id="reject-title">Reject submission</h2>
+      <label for="reject-reason-input">Reason for the student</label>
+      <textarea id="reject-reason-input" class="input" rows="3" minlength="3" maxlength="500" required></textarea>
+      <p id="reject-hint" style="font-size:0.85rem; color:var(--text-muted); margin-top:8px;">The student sees this reason in their notifications. A rejected submission earns no reward coins.</p>
+      <div class="site-dialog-actions">
+        <button type="submit" class="btn btn-outline" value="cancel" formnovalidate>Cancel</button>
+        <button type="submit" class="btn btn-danger" value="confirm">Reject submission</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Floating contact and back to top -->
 
   <div id="toast-container" aria-live="polite"></div>
@@ -1035,6 +1052,7 @@
           <p>Select your branch to open filtered semester notes and PYQ papers</p>
         </div>
 
+        <div class="dept-edit-bar" id="dept-edit-bar"></div>
         <div class="grid-4" id="dept-grid">
           <article class="dept-card" onclick="openDepartmentLibrary('Electrical Engineering')">
             <span class="dept-code">EE</span>
@@ -1986,6 +2004,13 @@
     function isUserAdmin() {
       if (!activeUser) return false;
       return Boolean(activeProfile && activeProfile.is_admin === true);
+    }
+
+    // Department cards can be edited by administrators and by the site owner (migration 24).
+    // Every other table stays administrator-only.
+    function canEditRecord(tableName) {
+      if (isUserAdmin()) return true;
+      return tableName === 'departments' && siteOwnerFlag === true;
     }
 
     // 2. WORKSPACE ROUTING & DYNAMIC TITLES
@@ -3573,7 +3598,7 @@
       const form=document.getElementById('admin-edit-form'); if(form) { form.innerHTML=''; delete form.dataset.mode; }
     }
     function adminEditRow(tableName,rowId) {
-      if(!isUserAdmin()) return notify('Administrator access required.');
+      if(!canEditRecord(tableName)) return notify('Administrator access required.');
       const allowed=ADMIN_EDIT_FIELDS[tableName]; if(!allowed) return notify('Editing is not enabled for this record type.');
       const cache={notices:dbNotices,resources:dbResources,toppers:dbToppers,mock_tests:dbMocks,faq_items:dbFaq,departments:dbDepartments};
       const record=(cache[tableName]||[]).find(row=>String(row.id)===String(rowId));
@@ -3599,8 +3624,8 @@
       event.preventDefault();
       const form=event.currentTarget;
       if(form.dataset.mode==='mock-questions') return saveMockQuestions(event);
-      if(!isUserAdmin()||!sb)return notify('Administrator access and database connection required.');
       const tableName=form.elements.table_name.value,rowId=form.elements.record_id.value,fields=ADMIN_EDIT_FIELDS[tableName];
+      if(!sb||!canEditRecord(tableName))return notify('Administrator access and database connection required.');
       if(!fields)return notify('Invalid record type.'); const payload={};
       for(const field of fields){
         if(field.type==='file') continue;
@@ -4187,6 +4212,10 @@
     function renderPublicDepartments() {
       const grid = document.getElementById('dept-grid');
       if (!departmentsLoaded || !grid) return;
+      const editBar = document.getElementById('dept-edit-bar');
+      if (editBar) {
+        editBar.innerHTML = (dbDepartments || []).map(d => `<button type="button" class="btn btn-outline btn-sm" data-dept-edit="${esc(d.id)}">Edit ${esc(d.code)}</button>`).join('');
+      }
       const rows = shownRows(dbDepartments, 'is_active');
       if (!rows.length) {
         grid.innerHTML = '<p class="empty-state" style="grid-column:1 / -1;">Departments will appear here soon.</p>';
@@ -4208,6 +4237,8 @@
     }
 
     document.addEventListener('click', (event) => {
+      const editButton = event.target.closest && event.target.closest('#dept-edit-bar [data-dept-edit]');
+      if (editButton) return adminEditRow('departments', editButton.dataset.deptEdit);
       const link = event.target.closest && event.target.closest('#dept-branch-list [data-branch], #dept-grid .dept-card[data-branch]');
       if (link) openDepartmentLibrary(link.dataset.branch);
     });
@@ -4219,11 +4250,28 @@
 
     async function adminRejectSubmission(subId) {
       if (!isUserAdmin() || !sb) return;
-      if (!(await askConfirm('Reject this submission? It will not earn reward coins.', 'Reject'))) return;
-      const { error } = await sb.from('submissions').update({ status: 'rejected' }).eq('id', subId);
+      const reason = await askRejectReason();
+      if (reason === null) return;
+      if (reason.length < 3) return notify('Write a reason of at least 3 characters.');
+      const { error } = await sb.from('submissions').update({ status: 'rejected', reject_reason: reason }).eq('id', subId);
       if (error) return notify('Reject failed: ' + error.message);
-      notify('Submission rejected.');
+      notify('Submission rejected. The student has been notified.');
       loadAdminSubmissions();
+    }
+
+    // Opens the reject dialog. Resolves to the trimmed reason, or null if the admin cancels.
+    function askRejectReason() {
+      const dialog = document.getElementById('reject-dialog');
+      const input = document.getElementById('reject-reason-input');
+      input.value = '';
+      dialog.returnValue = '';
+      return new Promise(resolve => {
+        dialog.addEventListener('close', () => {
+          resolve(dialog.returnValue === 'confirm' ? input.value.trim() : null);
+        }, { once: true });
+        dialog.showModal();
+        input.focus();
+      });
     }
 
     // Content history: site_item_versions (owner only). Restore copies a version into the draft.
