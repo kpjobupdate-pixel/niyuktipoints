@@ -30,6 +30,8 @@
   <!-- Editorial Engineering Typography: one clean font pair -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://tcezxjtyihyuorslkqif.supabase.co" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 
   <!-- Structured Data (JSON-LD) -->
@@ -48,7 +50,7 @@
   <script defer src="/_vercel/insights/script.js"></script>
 
   <!-- Official Supabase JS SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     /* High-Contrast WCAG AAA/AA Academic Engineering Palette */
@@ -345,7 +347,7 @@
       align-items: center;
     }
     .study-path { background-color: #123D2E; color: #F2EEE4; padding: 36px; }
-    .study-path h3 { font-size: 1.625rem; color: #F2EEE4; margin-bottom: 24px; }
+    .study-path h2 { font-size: 1.625rem; color: #F2EEE4; margin: 0 0 24px; }
     .study-path ol { list-style: none; counter-reset: step; }
     .study-path li { display: grid; grid-template-columns: 52px 1fr; gap: 16px; align-items: start; padding: 16px 0; border-top: 1px solid rgba(242, 238, 228, 0.18); font-size: 1.0625rem; line-height: 1.45; color: #E4EDE7; }
     .study-path li:first-child { border-top: 0; }
@@ -1004,7 +1006,7 @@
         </div>
 
         <aside class="study-path" aria-label="How to use the portal">
-          <h3>Study path</h3>
+          <h2>Study path</h2>
           <ol>
             <li><span>Pick your branch and open the semester notes</span></li>
             <li><span>Read the previous year papers for your subject</span></li>
@@ -1163,9 +1165,9 @@
         <h3 style="margin-bottom:6px;">Submit Study Notes or PYQ Link for Verification</h3>
         <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:16px;">Share a Google Drive or PDF link with fellow students. Once approved by the Administrator, you receive reward coins.</p>
         <form onsubmit="handleResourceSubmission(event)" class="grid-3" autocomplete="off">
-          <input type="text" name="hp_res" id="hp-res-trap" class="hp-trap" tabindex="-1" autocomplete="off" />
-          <input type="text" id="sub-res-title" class="input" required maxlength="120" placeholder="Subject & Semester (e.g., Power System 5th Sem)" />
-          <input type="url" id="sub-res-url" class="input" required placeholder="Direct PDF / Drive URL (https://...)" />
+          <input type="text" name="hp_res" id="hp-res-trap" class="hp-trap" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field empty" />
+          <input type="text" id="sub-res-title" aria-label="Subject and semester" class="input" required maxlength="120" placeholder="Subject & Semester (e.g., Power System 5th Sem)" />
+          <input type="url" id="sub-res-url" aria-label="Direct PDF or Drive link" class="input" required placeholder="Direct PDF / Drive URL (https://...)" />
           <button type="submit" class="btn btn-primary" id="sub-res-btn">Submit to Admin</button>
         </form>
         <p id="sub-res-status" class="form-status" role="status" aria-live="polite" hidden></p>
@@ -1248,10 +1250,10 @@
           </div>
           <div class="panel" style="margin-bottom:16px;">
             <form onsubmit="handlePostAcademicDoubt(event)" autocomplete="off">
-              <input type="text" id="hp-doubt-trap" class="hp-trap" tabindex="-1" autocomplete="off" />
+              <input type="text" id="hp-doubt-trap" class="hp-trap" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field empty" />
               <div class="grid-2" style="gap:10px; margin-bottom:10px;">
-                <input type="text" id="doubt-subj-input" class="input" required maxlength="80" placeholder="Subject (e.g., Electrical Machines)" />
-                <input type="text" id="doubt-q-input" class="input" required maxlength="300" placeholder="Write your question clearly..." />
+                <input type="text" id="doubt-subj-input" aria-label="Subject" class="input" required maxlength="80" placeholder="Subject (e.g., Electrical Machines)" />
+                <input type="text" id="doubt-q-input" aria-label="Your question" class="input" required maxlength="300" placeholder="Write your question clearly..." />
               </div>
               <button type="submit" class="btn btn-primary" id="doubt-post-btn" style="width:100%;">Post Academic Doubt</button>
             </form>
@@ -1284,12 +1286,12 @@
         </div>
 
         <form onsubmit="handlePostReview(event)" class="grid-3" style="margin-bottom:20px;" autocomplete="off">
-          <select id="review-rating-select" required>
+          <select id="review-rating-select" aria-label="Rating" required>
             <option value="5">5 / 5 stars: Excellent</option>
             <option value="4">4 / 5 stars: Very good</option>
             <option value="3">3 / 5 stars: Good</option>
           </select>
-          <input type="text" id="review-text-input" class="input" required maxlength="220" placeholder="Share your experience with NiyuktiPoints..." />
+          <input type="text" id="review-text-input" aria-label="Your review" class="input" required maxlength="220" placeholder="Share your experience with NiyuktiPoints..." />
           <button type="submit" class="btn btn-primary" id="review-submit-btn">Submit Review</button>
         </form>
 
@@ -1850,7 +1852,7 @@
           <p>Ask about study material, a notice or your account. Enter the email you want us to reply to.</p>
         </div>
         <form id="contact-form" class="contact-form" onsubmit="handleContactSubmit(event)" autocomplete="off">
-          <input type="text" name="hp_contact" id="hp-contact-trap" class="hp-trap" tabindex="-1" autocomplete="off" />
+          <input type="text" name="hp_contact" id="hp-contact-trap" class="hp-trap" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field empty" />
           <div class="field">
             <label for="contact-name">Name</label>
             <input type="text" id="contact-name" class="input" required maxlength="80" placeholder="Your name" />

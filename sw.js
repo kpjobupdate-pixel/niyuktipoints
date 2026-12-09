@@ -7,7 +7,7 @@
 //   - Icons and the manifest use cache first.
 // Bump CACHE when the shell list changes, so old caches are removed on activate.
 
-const CACHE = 'niyukti-shell-v2';
+const CACHE = 'niyukti-shell-v3';
 const SHELL = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
