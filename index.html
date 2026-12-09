@@ -622,6 +622,8 @@
       z-index: 90;
       display: none;
     }
+    /* Inline link inside the cookie notice: at least 24px tall, so it is easy to tap (WCAG 2.5.8) and underlined, not colour alone. */
+    .cookie-banner a { display: inline-block; min-height: 24px; line-height: 24px; text-decoration: underline; text-underline-offset: 3px; }
     #toast-container {
       position: fixed;
       top: 80px;
@@ -2686,8 +2688,10 @@
       document.title = VIEW_TITLES[viewKey] || VIEW_TITLES.overview;
       setMetaDescription(viewKey);
       toggleMobileMenu(false);
-      if (!skipHistory) {
-        history.replaceState(null, '', '#' + viewKey);
+      // Push a history entry for each real view change, so the browser Back button returns to the
+      // previous view instead of leaving the site. Re-selecting the current view adds nothing.
+      if (!skipHistory && window.location.hash !== '#' + viewKey) {
+        history.pushState(null, '', '#' + viewKey);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -4586,6 +4590,12 @@
         </div>`;
       }).join('');
     }
+
+    // Browser Back and Forward: show the view named in the address bar without adding a new entry.
+    window.addEventListener('popstate', () => {
+      const key = window.location.hash.replace('#', '').trim() || 'overview';
+      if (VIEW_TITLES[key]) switchWorkspace(key, true);
+    });
 
     // 10. INITIALIZE APPLICATION ON LOAD
     window.addEventListener('DOMContentLoaded', async () => {
