@@ -32,7 +32,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://tcezxjtyihyuorslkqif.supabase.co" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- Font CSS loads without blocking the first paint; the noscript copy covers browsers without JavaScript. -->
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" /></noscript>
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -1394,7 +1396,7 @@
       <div class="section-head">
         <div>
           <h2>Administrator Control Studio</h2>
-          <p>Full dynamic control over Study Hours Thresholds, Max Numbers, Student Overrides, Submissions & All 9 Tables</p>
+          <p>Full dynamic control over Study Hours Thresholds, Max Numbers, Student Overrides, Submissions & All Content Tables</p>
         </div>
       </div>
 
@@ -1822,7 +1824,7 @@
         <p>Only submit material you have the right to share for educational use. Administrators may approve, edit or remove submissions. Copyright takedown requests can be sent through the <a href="#contact" onclick="goToContact(); return false;">contact form</a>.</p>
 
         <h2>6. Availability</h2>
-        <p>The service is provided as it is. We may change, pause or remove features. The offline copy of the app may not show the latest content until you are back online.</p>
+        <p>The service is provided as is. We may change, pause or remove features. The offline copy of the app may not show the latest content until you are back online.</p>
 
         <h2>7. Ending use</h2>
         <p>You may stop using NiyuktiPoints at any time and ask us to delete your account as described in the Privacy Policy. We may suspend or remove accounts that break these terms.</p>
