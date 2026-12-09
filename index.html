@@ -875,6 +875,8 @@
       </nav>
 
       <div class="header-controls">
+        <!-- Job website button. It stays hidden until JOB_WEBSITE_URL is set in the script below. -->
+        <a class="btn btn-outline" id="job-website-btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none">Job Website</a>
         <button type="button" class="btn btn-outline" id="site-search-btn" aria-haspopup="dialog" onclick="openSiteSearch()">Search</button>
 
         <!-- Google OAuth Only Sign-In -->
@@ -1924,6 +1926,8 @@
        APPLICATION ENGINE (Zero Dummy Data, Realtime Sync, Strict Admin & RLS)
        ===================================================================== -->
   <script>
+    // Job website link for the header button. Put the full https address between the quotes to show the button.
+    const JOB_WEBSITE_URL = '';
     const SUPABASE_URL = 'https://tcezxjtyihyuorslkqif.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xRGhaPLQesDYElQjvXPluQ_BT9aGl6r';
 
@@ -2175,6 +2179,7 @@
     }
 
     function renderCmsControls() {
+      renderDeptEditBar();
       const bar = document.getElementById('cms-bar');
       if (!bar) return;
       bar.hidden = !siteOwnerFlag;
@@ -3032,6 +3037,7 @@
       const logoutBtn = document.getElementById('hub-logout-btn');
       document.body.classList.toggle('is-signed-in', !!activeUser);
       document.body.classList.toggle('is-admin', isUserAdmin());
+      renderDeptEditBar();
 
       if (activeUser) {
         loginBtn.style.display = 'none';
@@ -4209,13 +4215,19 @@
       }
     }
 
+    // Edit buttons above the department cards. They are written into the page only for users who may edit
+    // departments (administrators and the site owner); everyone else gets an empty bar, not hidden buttons.
+    function renderDeptEditBar() {
+      const bar = document.getElementById('dept-edit-bar');
+      if (!bar) return;
+      if (!departmentsLoaded || !canEditRecord('departments')) { bar.innerHTML = ''; return; }
+      bar.innerHTML = (dbDepartments || []).map(d => `<button type="button" class="btn btn-outline btn-sm" data-dept-edit="${esc(d.id)}">Edit ${esc(d.code)}</button>`).join('');
+    }
+
     function renderPublicDepartments() {
       const grid = document.getElementById('dept-grid');
       if (!departmentsLoaded || !grid) return;
-      const editBar = document.getElementById('dept-edit-bar');
-      if (editBar) {
-        editBar.innerHTML = (dbDepartments || []).map(d => `<button type="button" class="btn btn-outline btn-sm" data-dept-edit="${esc(d.id)}">Edit ${esc(d.code)}</button>`).join('');
-      }
+      renderDeptEditBar();
       const rows = shownRows(dbDepartments, 'is_active');
       if (!rows.length) {
         grid.innerHTML = '<p class="empty-state" style="grid-column:1 / -1;">Departments will appear here soon.</p>';
@@ -4648,8 +4660,18 @@
     });
 
     // 10. INITIALIZE APPLICATION ON LOAD
+    // Shows the header Job Website button only when a valid https link is set (cleanURL rejects anything else).
+    function setupJobWebsiteButton() {
+      const btn = document.getElementById('job-website-btn');
+      const safe = cleanURL(JOB_WEBSITE_URL);
+      if (!btn || !safe) return;
+      btn.href = safe;
+      btn.style.display = '';
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       initLanguage();
+      setupJobWebsiteButton();
       initTheme();
       initPageChrome();
       renderBranchList();
